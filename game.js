@@ -1,0 +1,411 @@
+// Geography Game: name the country lit up on the satellite globe.
+(() => {
+  const AUTO_DELAY = 4000;          // ms before auto-move goes to the next country
+  const ROUND_LENGTH = 10;
+  const START_LIVES = 3;
+  const CYAN = '#22e6ff';
+
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('gg.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem('gg.' + k, JSON.stringify(v)); } catch {} },
+  };
+
+  // ---------- State ----------
+  let META = {};            // code -> {lat,lng,span,area,region,subregion,neighbors,parts,iso2}
+  let FEATURES = [];        // all map shapes
+  let partToCode = {};      // map shape code -> playable country code
+  let codes = [];           // playable country codes
+
+  const game = {
+    mode: null, difficulty: store.get('difficulty', 'medium'),
+    target: null, choices: [], answered: false, picked: null,
+    score: 0, asked: 0, lives: START_LIVES, streak: 0,
+  };
+  let autoTimer = null, autoStart = 0, autoPaused = false, flying = false;
+
+  // ---------- Globe ----------
+  const globe = new Globe($('globe'), { animateIn: false })
+    .globeImageUrl('assets/img/earth-blue-marble.jpg')
+    .bumpImageUrl('assets/img/earth-topology.png')
+    .backgroundImageUrl('assets/img/night-sky.png')
+    .showAtmosphere(true)
+    .atmosphereColor('#5fb8ff')
+    .atmosphereAltitude(0.18)
+    .polygonsTransitionDuration(0)
+    .polygonSideColor(() => 'rgba(0,0,0,0)')
+    .ringColor(() => (t) => `rgba(34,230,255,${1 - t})`)
+    .ringMaxRadius(3)
+    .ringPropagationSpeed(2)
+    .ringRepeatPeriod(900)
+    .htmlElement(() => {
+      // Outer box is positioned by the globe; inner ring does the pulsing
+      const el = document.createElement('div');
+      el.className = 'tiny-anchor';
+      el.innerHTML = '<div class="tiny-marker"></div>';
+      return el;
+    })
+    .htmlAltitude(0.01);
+
+  const controls = globe.controls();
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.1;
+  controls.autoRotate = true;
+  controls.autoRotateSpeed = 0.35;
+  controls.minDistance = 101.5;
+  globe.pointOfView({ lat: 20, lng: 10, altitude: 2.6 });
+
+  function fitSize() { globe.width(window.innerWidth).height(window.innerHeight); }
+  window.addEventListener('resize', fitSize);
+  fitSize();
+
+  const isTarget = (f) => game.target && partToCode[f.properties.ADM0_A3] === game.target;
+  const isPicked = (f) => game.answered && game.picked && game.picked !== game.target &&
+    partToCode[f.properties.ADM0_A3] === game.picked;
+
+  function paintPolygons() {
+    globe
+      .polygonCapColor((f) => isTarget(f) ? 'rgba(34,230,255,0.22)'
+        : isPicked(f) ? 'rgba(248,113,113,0.22)' : 'rgba(0,0,0,0)')
+      .polygonStrokeColor((f) => isTarget(f) ? CYAN
+        : isPicked(f) ? '#f87171' : 'rgba(255,255,255,0.5)')
+      .polygonAltitude((f) => (isTarget(f) || isPicked(f)) ? 0.012 : 0.005);
+  }
+
+  // Country names on hover, only after you've answered (so no cheating)
+  const hoverEl = $('hover-name');
+  let mouse = { x: 0, y: 0 };
+  window.addEventListener('pointermove', (e) => {
+    mouse = { x: e.clientX, y: e.clientY };
+    hoverEl.style.left = mouse.x + 'px';
+    hoverEl.style.top = mouse.y + 'px';
+  });
+  globe.onPolygonHover((f) => {
+    const canShow = f && (game.answered || !game.mode);
+    if (!canShow) { hoverEl.classList.add('hidden'); return; }
+    const code = partToCode[f.properties.ADM0_A3];
+    hoverEl.textContent = code ? window.FACTS[code][0] : f.properties.ADMIN;
+    hoverEl.classList.remove('hidden');
+  });
+
+  // ---------- Data ----------
+  Promise.all([
+    fetch('assets/data/ne_50m.geojson').then((r) => r.json()),
+    fetch('assets/data/meta.json').then((r) => r.json()),
+  ]).then(([geo, meta]) => {
+    META = meta;
+    codes = Object.keys(meta);
+    for (const c of codes) for (const p of meta[c].parts) partToCode[p] = c;
+    FEATURES = geo.features.filter((f) => f.properties.ADM0_A3 !== 'ATA');
+    globe.polygonsData(FEATURES);
+    paintPolygons();
+    $('loading').style.opacity = 0;
+    setTimeout(() => $('loading').remove(), 700);
+    showMenu();
+  }).catch((err) => {
+    $('loading').textContent = 'Could not load the map. Start the game with "Play Geography Game.bat".';
+    console.error(err);
+  });
+
+  // ---------- Helpers ----------
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function distDeg(a, b) {
+    const r = Math.PI / 180, A = META[a], B = META[b];
+    const c = Math.sin(A.lat * r) * Math.sin(B.lat * r) +
+      Math.cos(A.lat * r) * Math.cos(B.lat * r) * Math.cos((B.lng - A.lng) * r);
+    return Math.acos(Math.max(-1, Math.min(1, c))) / r;
+  }
+  const name = (c) => window.FACTS[c][0];
+
+  // No repeats until every country has come up once (remembered between visits)
+  function nextTarget() {
+    let queue = store.get('queue', []).filter((c) => META[c]);
+    if (!queue.length) queue = shuffle(codes.slice());
+    const t = queue.shift();
+    store.set('queue', queue);
+    return t;
+  }
+
+  // Pick 3 wrong answers that are believable for this country
+  function pickDecoys(t, difficulty) {
+    const others = codes.filter((c) => c !== t);
+    const nb = new Set(META[t].neighbors);
+    const byNear = others.slice().sort((a, b) =>
+      (distDeg(t, a) - (nb.has(a) ? 1000 : 0)) - (distDeg(t, b) - (nb.has(b) ? 1000 : 0)));
+    const sizeGap = (c) => Math.abs(Math.log((META[c].area + 50) / (META[t].area + 50)));
+    const sameRegion = others.filter((c) => META[c].region === META[t].region);
+    const out = new Set();
+    const take = (list, n) => { for (const c of shuffle(list.slice())) { if (out.size >= n) break; out.add(c); } };
+
+    if (difficulty === 'hard') {
+      take(byNear.slice(0, 5), 3);
+    } else if (difficulty === 'medium') {
+      take(byNear.slice(0, 7), 2);
+      const lookAlikes = sameRegion.filter((c) => !out.has(c))
+        .sort((a, b) => (sizeGap(a) + distDeg(t, a) / 40) - (sizeGap(b) + distDeg(t, b) / 40));
+      take(lookAlikes.slice(0, 6), 3);
+    } else {
+      const close = new Set(byNear.slice(0, 5));
+      take(sameRegion.filter((c) => !close.has(c)), 3);
+    }
+    take(byNear.slice(0, 12), 3);        // fallback if a list was short
+    return [...out].slice(0, 3);
+  }
+
+  // ---------- Camera ----------
+  function altitudeFor(c) {
+    const m = META[c];
+    const portrait = window.innerWidth < window.innerHeight ? 1.4 : 1;
+    const island = m.neighbors.length === 0;
+    // Tiny island nations: stay far enough out to see nearby islands for context
+    if (m.area < 3000 && island) return Math.max(0.35, Math.min(m.span / 11 + 0.35, 0.7)) * portrait;
+    // Tiny countries on land (Vatican, Monaco, Andorra...): zoom right in
+    if (m.span < 1) return 0.07 * portrait;
+    let alt = m.span / 11 + 0.08;
+    if (window.innerWidth < window.innerHeight) alt *= 1.5;   // portrait phones
+    return Math.max(0.14, Math.min(2.3, alt));
+  }
+  function flyTo(c, done) {
+    flying = true;
+    controls.autoRotate = false;
+    const m = META[c];
+    const cur = globe.pointOfView();
+    const high = Math.max(cur.altitude, 2.3);
+    // 1) pull back, 2) spin over, 3) zoom in
+    globe.pointOfView({ lat: cur.lat, lng: cur.lng, altitude: high }, 700);
+    setTimeout(() => {
+      globe.pointOfView({ lat: m.lat * 0.6, lng: m.lng, altitude: high }, 1500);
+      setTimeout(() => {
+        // Tilt the view slightly so the country sits above the question card
+        const shift = altitudeFor(c) * 7;
+        globe.pointOfView({ lat: m.lat - shift, lng: m.lng, altitude: altitudeFor(c) }, 1400);
+        setTimeout(() => { flying = false; done && done(); }, 1450);
+      }, 1550);
+    }, 750);
+  }
+
+  function setMarker(c) {
+    const m = c && META[c];
+    const tiny = m && (m.span < 2 || m.area < 3000);
+    const spot = tiny ? [{ lat: META[c].lat, lng: META[c].lng }] : [];
+    globe.htmlElementsData(spot).ringsData(spot);
+  }
+
+  // ---------- Screens ----------
+  function showMenu() {
+    clearAuto();
+    game.mode = null; game.target = null; game.answered = false;
+    paintPolygons(); setMarker(null);
+    $('menu').classList.remove('hidden');
+    ['hud', 'question', 'over'].forEach((id) => $(id).classList.add('hidden'));
+    controls.autoRotate = true;
+    globe.pointOfView({ altitude: 2.6 }, 1200);
+    updateMenu();
+  }
+
+  const DIFF_HINTS = {
+    easy: 'Wrong answers come from the same continent, but not right next door.',
+    medium: 'A mix of neighbors and look-alikes from the same region.',
+    hard: 'Wrong answers are the closest neighbors. Good luck.',
+  };
+  function bestKey(mode) { return `best.${mode}.${game.difficulty}`; }
+  function updateMenu() {
+    document.querySelectorAll('#difficulty button').forEach((b) =>
+      b.classList.toggle('active', b.dataset.d === game.difficulty));
+    $('difficulty-hint').textContent = DIFF_HINTS[game.difficulty];
+    const br = store.get(bestKey('round'), null), be = store.get(bestKey('endless'), null);
+    $('best-round').textContent = br !== null ? `Best: ${br}/${ROUND_LENGTH}` : '';
+    $('best-endless').textContent = be !== null ? `Best: ${be} in a row` : '';
+    const left = store.get('queue', []).length;
+    const seen = left ? codes.length - left : 0;
+    $('seen-count').textContent = `${seen} of ${codes.length} countries seen this cycle`;
+  }
+
+  document.querySelectorAll('#difficulty button').forEach((b) => b.addEventListener('click', () => {
+    game.difficulty = b.dataset.d; store.set('difficulty', game.difficulty); updateMenu();
+  }));
+  document.querySelectorAll('.mode').forEach((b) => b.addEventListener('click', () => startGame(b.dataset.mode)));
+
+  function startGame(mode) {
+    Object.assign(game, { mode, score: 0, asked: 0, lives: START_LIVES, streak: 0 });
+    $('menu').classList.add('hidden');
+    $('over').classList.add('hidden');
+    $('hud').classList.remove('hidden');
+    $('hud-mode').textContent = (mode === 'round' ? 'Quick Round' : 'Endless') +
+      ' · ' + game.difficulty[0].toUpperCase() + game.difficulty.slice(1);
+    nextQuestion();
+  }
+
+  function updateHud() {
+    if (game.mode === 'round') {
+      $('hud-progress').textContent = `${Math.min(game.asked, ROUND_LENGTH)}/${ROUND_LENGTH} · Score ${game.score}`;
+    } else {
+      const hearts = '♥'.repeat(game.lives) + `<span class="lost">${'♥'.repeat(START_LIVES - game.lives)}</span>`;
+      $('hud-progress').innerHTML = `<span class="hearts">${hearts}</span> Streak ${game.score}`;
+    }
+  }
+
+  function nextQuestion() {
+    clearAuto();
+    hoverEl.classList.add('hidden');
+    game.target = nextTarget();
+    game.answered = false; game.picked = null;
+    game.asked++;
+    game.choices = shuffle([game.target, ...pickDecoys(game.target, game.difficulty)]);
+    updateHud();
+
+    $('question').classList.add('hidden');
+    paintPolygons();
+    setMarker(null);
+    flyTo(game.target, () => {
+      setMarker(game.target);
+      renderChoices();
+      $('question').classList.remove('hidden');
+    });
+  }
+
+  function renderChoices() {
+    const box = $('choices');
+    box.innerHTML = '';
+    game.choices.forEach((c, i) => {
+      const b = document.createElement('button');
+      b.className = 'choice';
+      b.innerHTML = `<kbd>${i + 1}</kbd><span></span>`;
+      b.querySelector('span').textContent = name(c);
+      b.addEventListener('click', () => answer(c));
+      box.appendChild(b);
+    });
+    $('reveal').classList.add('hidden');
+    $('next-row').classList.add('hidden');
+  }
+
+  function answer(c) {
+    if (game.answered || !game.target) return;
+    game.answered = true; game.picked = c;
+    const right = c === game.target;
+    if (right) game.score++;
+    else if (game.mode === 'endless') game.lives--;
+    updateHud();
+    paintPolygons();
+
+    [...$('choices').children].forEach((b, i) => {
+      b.disabled = true;
+      if (game.choices[i] === game.target) b.classList.add('correct');
+      else if (game.choices[i] === c) b.classList.add('wrong');
+    });
+
+    const [nm, capital, fact] = window.FACTS[game.target];
+    $('r-flag').src = `assets/flags/${META[game.target].iso2}.svg`;
+    $('r-name').innerHTML = '';
+    $('r-name').append(nm);
+    const tag = document.createElement('span');
+    tag.className = 'tag ' + (right ? 'ok' : 'no');
+    tag.textContent = right ? 'Correct' : 'Not quite';
+    $('r-name').append(tag);
+    $('r-capital').textContent = 'Capital: ' + capital;
+    $('r-fact').textContent = fact;
+    $('reveal').classList.remove('hidden');
+    $('next-row').classList.remove('hidden');
+
+    const finished = (game.mode === 'round' && game.asked >= ROUND_LENGTH) ||
+      (game.mode === 'endless' && game.lives <= 0);
+    $('btn-next').firstChild.textContent = finished ? 'See score ' : 'Next ';
+    startAuto();
+  }
+
+  function goNext() {
+    if (!game.answered || flying) return;
+    const finished = (game.mode === 'round' && game.asked >= ROUND_LENGTH) ||
+      (game.mode === 'endless' && game.lives <= 0);
+    if (finished) gameOver(); else nextQuestion();
+  }
+
+  function gameOver() {
+    clearAuto();
+    $('question').classList.add('hidden');
+    const key = bestKey(game.mode);
+    const prev = store.get(key, null);
+    const isBest = prev === null || game.score > prev;
+    if (isBest) store.set(key, game.score);
+    $('over-title').textContent = game.mode === 'round' ? 'Round complete' : 'Out of lives';
+    $('over-score').textContent = game.mode === 'round' ? `${game.score}/${ROUND_LENGTH}` : `${game.score}`;
+    $('over-best').textContent = isBest && game.score > 0 ? 'New best score!'
+      : `Best: ${prev}${game.mode === 'round' ? '/' + ROUND_LENGTH : ''}`;
+    $('over').classList.remove('hidden');
+    controls.autoRotate = true;
+    globe.pointOfView({ altitude: 2.4 }, 1500);
+  }
+
+  // ---------- Auto-move ----------
+  const autoToggle = $('auto-toggle');
+  autoToggle.checked = store.get('auto', false);
+  autoToggle.addEventListener('change', () => {
+    store.set('auto', autoToggle.checked);
+    if (game.answered) { if (autoToggle.checked) startAuto(); else clearAuto(); }
+  });
+
+  function startAuto() {
+    clearAuto();
+    autoPaused = false;
+    $('paused-note').classList.add('hidden');
+    if (!autoToggle.checked) { $('auto-bar').classList.add('hidden'); return; }
+    $('auto-bar').classList.remove('hidden');
+    autoStart = performance.now();
+    const bar = $('auto-bar').firstElementChild;
+    const tick = () => {
+      const p = (performance.now() - autoStart) / AUTO_DELAY;
+      bar.style.width = Math.min(100, p * 100) + '%';
+      if (p >= 1) { autoTimer = null; goNext(); return; }
+      autoTimer = requestAnimationFrame(tick);
+    };
+    autoTimer = requestAnimationFrame(tick);
+  }
+  function clearAuto() {
+    if (autoTimer) cancelAnimationFrame(autoTimer);
+    autoTimer = null;
+    const bar = $('auto-bar').firstElementChild;
+    if (bar) bar.style.width = '0';
+  }
+  // Touching the globe pauses auto-move so you can look around
+  $('globe').addEventListener('pointerdown', () => {
+    if (game.answered && autoTimer) {
+      clearAuto(); autoPaused = true;
+      $('auto-bar').classList.add('hidden');
+      $('paused-note').classList.remove('hidden');
+    }
+  });
+  $('globe').addEventListener('wheel', () => {
+    if (game.answered && autoTimer) {
+      clearAuto(); autoPaused = true;
+      $('auto-bar').classList.add('hidden');
+      $('paused-note').classList.remove('hidden');
+    }
+  }, { passive: true });
+
+  // ---------- Buttons & keys ----------
+  $('btn-next').addEventListener('click', goNext);
+  $('btn-menu').addEventListener('click', showMenu);
+  $('btn-over-menu').addEventListener('click', showMenu);
+  $('btn-again').addEventListener('click', () => startGame(game.mode));
+  $('btn-recenter').addEventListener('click', () => {
+    if (!game.target || flying) return;
+    const m = META[game.target];
+    globe.pointOfView({ lat: m.lat - altitudeFor(game.target) * 7, lng: m.lng, altitude: altitudeFor(game.target) }, 1000);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (!game.mode) return;
+    if (!game.answered && !flying && /^[1-4]$/.test(e.key) && !$('question').classList.contains('hidden')) {
+      answer(game.choices[+e.key - 1]);
+    } else if (game.answered && (e.key === ' ' || e.key === 'Enter')) {
+      e.preventDefault();
+      if (!$('over').classList.contains('hidden')) return;
+      goNext();
+    } else if (e.key === 'Escape') {
+      showMenu();
+    }
+  });
+})();

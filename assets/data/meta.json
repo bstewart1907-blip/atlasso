@@ -1,0 +1,3549 @@
+{
+"ZWE": {
+"iso2": "zw",
+"lat": -19.023,
+"lng": 29.115,
+"span": 7.358,
+"area": 390183,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Eastern Africa",
+"neighbors": [
+"BWA",
+"MOZ",
+"NAM",
+"ZAF",
+"ZMB"
+],
+"parts": [
+"ZWE"
+]
+},
+"ZMB": {
+"iso2": "zm",
+"lat": -13.118,
+"lng": 27.82,
+"span": 11.378,
+"area": 755590,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Eastern Africa",
+"neighbors": [
+"AGO",
+"BWA",
+"COD",
+"MOZ",
+"MWI",
+"NAM",
+"TZA",
+"ZWE"
+],
+"parts": [
+"ZMB"
+]
+},
+"YEM": {
+"iso2": "ye",
+"lat": 15.802,
+"lng": 47.817,
+"span": 10.138,
+"area": 454136,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Western Asia",
+"neighbors": [
+"OMN",
+"SAU"
+],
+"parts": [
+"YEM"
+]
+},
+"VNM": {
+"iso2": "vn",
+"lat": 15.964,
+"lng": 105.786,
+"span": 14.762,
+"area": 328940,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "South-Eastern Asia",
+"neighbors": [
+"CHN",
+"KHM",
+"LAO"
+],
+"parts": [
+"VNM"
+]
+},
+"VEN": {
+"iso2": "ve",
+"lat": 6.433,
+"lng": -66.598,
+"span": 13.452,
+"area": 914315,
+"continent": "South America",
+"region": "Americas",
+"subregion": "South America",
+"neighbors": [
+"BRA",
+"COL",
+"GUY"
+],
+"parts": [
+"VEN"
+]
+},
+"VAT": {
+"iso2": "va",
+"lat": 41.903323,
+"lng": 12.453418,
+"span": 0.009,
+"area": 1,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Southern Europe",
+"neighbors": [
+"ITA"
+],
+"parts": [
+"VAT"
+]
+},
+"VUT": {
+"iso2": "vu",
+"lat": -16.976,
+"lng": 168.211,
+"span": 6.532,
+"area": 11292,
+"continent": "Oceania",
+"region": "Oceania",
+"subregion": "Melanesia",
+"neighbors": [],
+"parts": [
+"VUT"
+]
+},
+"UZB": {
+"iso2": "uz",
+"lat": 41.364,
+"lng": 64.556,
+"span": 12.88,
+"area": 447412,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Central Asia",
+"neighbors": [
+"AFG",
+"KAZ",
+"KGZ",
+"TJK",
+"TKM"
+],
+"parts": [
+"UZB"
+]
+},
+"URY": {
+"iso2": "uy",
+"lat": -32.517,
+"lng": -55.782,
+"span": 4.832,
+"area": 177561,
+"continent": "South America",
+"region": "Americas",
+"subregion": "South America",
+"neighbors": [
+"ARG",
+"BRA"
+],
+"parts": [
+"URY"
+]
+},
+"FSM": {
+"iso2": "fm",
+"lat": 7.435,
+"lng": 150.528,
+"span": 24.722,
+"area": 524,
+"continent": "Oceania",
+"region": "Oceania",
+"subregion": "Micronesia",
+"neighbors": [],
+"parts": [
+"FSM"
+]
+},
+"MHL": {
+"iso2": "mh",
+"lat": 8.484,
+"lng": 169.301,
+"span": 5.369,
+"area": 237,
+"continent": "Oceania",
+"region": "Oceania",
+"subregion": "Micronesia",
+"neighbors": [],
+"parts": [
+"MHL"
+]
+},
+"USA": {
+"iso2": "us",
+"lat": 37.251,
+"lng": -95.848,
+"span": 45.947,
+"area": 9439390,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Northern America",
+"neighbors": [
+"CAN",
+"MEX"
+],
+"parts": [
+"USA"
+]
+},
+"GBR": {
+"iso2": "gb",
+"lat": 55.427,
+"lng": -3.199,
+"span": 10.81,
+"area": 239610,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Northern Europe",
+"neighbors": [
+"IRL"
+],
+"parts": [
+"GBR"
+]
+},
+"ARE": {
+"iso2": "ae",
+"lat": 24.345,
+"lng": 53.978,
+"span": 4.391,
+"area": 71337,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Western Asia",
+"neighbors": [
+"OMN",
+"SAU"
+],
+"parts": [
+"ARE"
+]
+},
+"UKR": {
+"iso2": "ua",
+"lat": 48.794,
+"lng": 31.13,
+"span": 11.856,
+"area": 570155,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Eastern Europe",
+"neighbors": [
+"BLR",
+"HUN",
+"MDA",
+"POL",
+"ROU",
+"RUS",
+"SVK"
+],
+"parts": [
+"UKR"
+]
+},
+"UGA": {
+"iso2": "ug",
+"lat": 1.375,
+"lng": 32.27,
+"span": 5.69,
+"area": 242554,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Eastern Africa",
+"neighbors": [
+"COD",
+"KEN",
+"RWA",
+"SDS",
+"TZA"
+],
+"parts": [
+"UGA"
+]
+},
+"TKM": {
+"iso2": "tm",
+"lat": 38.975,
+"lng": 59.562,
+"span": 10.989,
+"area": 470627,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Central Asia",
+"neighbors": [
+"AFG",
+"IRN",
+"KAZ",
+"UZB"
+],
+"parts": [
+"TKM"
+]
+},
+"TUR": {
+"iso2": "tr",
+"lat": 38.962,
+"lng": 35.243,
+"span": 14.889,
+"area": 779807,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Western Asia",
+"neighbors": [
+"ARM",
+"AZE",
+"BGR",
+"GEO",
+"GRC",
+"IRN",
+"IRQ",
+"SYR"
+],
+"parts": [
+"TUR"
+]
+},
+"TUN": {
+"iso2": "tn",
+"lat": 33.785,
+"lng": 9.516,
+"span": 7.111,
+"area": 156658,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Northern Africa",
+"neighbors": [
+"DZA",
+"LBY"
+],
+"parts": [
+"TUN"
+]
+},
+"TTO": {
+"iso2": "tt",
+"lat": 10.9989,
+"lng": -60.9184,
+"span": 1.357,
+"area": 5102,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Caribbean",
+"neighbors": [],
+"parts": [
+"TTO"
+]
+},
+"TON": {
+"iso2": "to",
+"lat": -21.210026,
+"lng": -175.163014,
+"span": 2.885,
+"area": 432,
+"continent": "Oceania",
+"region": "Oceania",
+"subregion": "Polynesia",
+"neighbors": [],
+"parts": [
+"TON"
+]
+},
+"TGO": {
+"iso2": "tg",
+"lat": 8.603,
+"lng": 0.844,
+"span": 5.026,
+"area": 57139,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Western Africa",
+"neighbors": [
+"BEN",
+"BFA",
+"GHA"
+],
+"parts": [
+"TGO"
+]
+},
+"TLS": {
+"iso2": "tl",
+"lat": -8.826,
+"lng": 125.666,
+"span": 3.221,
+"area": 15021,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "South-Eastern Asia",
+"neighbors": [
+"IDN"
+],
+"parts": [
+"TLS"
+]
+},
+"THA": {
+"iso2": "th",
+"lat": 13.031,
+"lng": 101.507,
+"span": 14.788,
+"area": 515727,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "South-Eastern Asia",
+"neighbors": [
+"KHM",
+"LAO",
+"MMR",
+"MYS"
+],
+"parts": [
+"THA"
+]
+},
+"TZA": {
+"iso2": "tz",
+"lat": -6.356,
+"lng": 34.894,
+"span": 11.072,
+"area": 945783,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Eastern Africa",
+"neighbors": [
+"BDI",
+"COD",
+"KEN",
+"MOZ",
+"MWI",
+"RWA",
+"UGA",
+"ZMB"
+],
+"parts": [
+"TZA"
+]
+},
+"TJK": {
+"iso2": "tj",
+"lat": 38.86,
+"lng": 71.234,
+"span": 6.05,
+"area": 142293,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Central Asia",
+"neighbors": [
+"AFG",
+"CHN",
+"KGZ",
+"UZB"
+],
+"parts": [
+"TJK"
+]
+},
+"TWN": {
+"iso2": "tw",
+"lat": 23.601,
+"lng": 120.108,
+"span": 3.352,
+"area": 35992,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Eastern Asia",
+"neighbors": [],
+"parts": [
+"TWN"
+]
+},
+"SYR": {
+"iso2": "sy",
+"lat": 34.807,
+"lng": 39.062,
+"span": 5.415,
+"area": 185974,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Western Asia",
+"neighbors": [
+"IRQ",
+"ISR",
+"JOR",
+"LBN",
+"TUR"
+],
+"parts": [
+"SYR"
+]
+},
+"CHE": {
+"iso2": "ch",
+"lat": 46.803,
+"lng": 8.212,
+"span": 3.07,
+"area": 41207,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Western Europe",
+"neighbors": [
+"AUT",
+"DEU",
+"FRA",
+"ITA",
+"LIE"
+],
+"parts": [
+"CHE"
+]
+},
+"SWE": {
+"iso2": "se",
+"lat": 62.192,
+"lng": 17.651,
+"span": 13.69,
+"area": 442976,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Northern Europe",
+"neighbors": [
+"FIN",
+"NOR"
+],
+"parts": [
+"SWE"
+]
+},
+"SWZ": {
+"iso2": "sz",
+"lat": -26.533676,
+"lng": 31.467264,
+"span": 1.567,
+"area": 16992,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Southern Africa",
+"neighbors": [
+"MOZ",
+"ZAF"
+],
+"parts": [
+"SWZ"
+]
+},
+"SUR": {
+"iso2": "sr",
+"lat": 3.918,
+"lng": -56.022,
+"span": 4.151,
+"area": 145574,
+"continent": "South America",
+"region": "Americas",
+"subregion": "South America",
+"neighbors": [
+"BRA",
+"GUY"
+],
+"parts": [
+"SUR"
+]
+},
+"SDS": {
+"iso2": "ss",
+"lat": 7.857,
+"lng": 29.708,
+"span": 11.017,
+"area": 623963,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Eastern Africa",
+"neighbors": [
+"CAF",
+"COD",
+"ETH",
+"KEN",
+"SDN",
+"UGA"
+],
+"parts": [
+"SDS"
+]
+},
+"SDN": {
+"iso2": "sd",
+"lat": 15.434,
+"lng": 30.217,
+"span": 16.179,
+"area": 1863047,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Northern Africa",
+"neighbors": [
+"CAF",
+"EGY",
+"ERI",
+"ETH",
+"LBY",
+"SDS",
+"TCD"
+],
+"parts": [
+"SDN"
+]
+},
+"LKA": {
+"iso2": "lk",
+"lat": 7.881,
+"lng": 80.792,
+"span": 3.863,
+"area": 66043,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Southern Asia",
+"neighbors": [],
+"parts": [
+"LKA"
+]
+},
+"ESP": {
+"iso2": "es",
+"lat": 39.895,
+"lng": -2.457,
+"span": 10.402,
+"area": 506173,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Southern Europe",
+"neighbors": [
+"AND",
+"FRA",
+"PRT"
+],
+"parts": [
+"ESP"
+]
+},
+"KOR": {
+"iso2": "kr",
+"lat": 35.912,
+"lng": 128.471,
+"span": 5.422,
+"area": 97149,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Eastern Asia",
+"neighbors": [
+"PRK"
+],
+"parts": [
+"KOR"
+]
+},
+"ZAF": {
+"iso2": "za",
+"lat": -28.466,
+"lng": 24.667,
+"span": 14.451,
+"area": 1251676,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Southern Africa",
+"neighbors": [
+"BWA",
+"LSO",
+"MOZ",
+"NAM",
+"SWZ",
+"ZWE"
+],
+"parts": [
+"ZAF"
+]
+},
+"SOM": {
+"iso2": "so",
+"lat": 5.144,
+"lng": 46.177,
+"span": 13.679,
+"area": 642097,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Eastern Africa",
+"neighbors": [
+"DJI",
+"ETH",
+"KEN"
+],
+"parts": [
+"SOM",
+"SOL"
+]
+},
+"SLB": {
+"iso2": "sb",
+"lat": -9.221,
+"lng": 161.303,
+"span": 11.106,
+"area": 25740,
+"continent": "Oceania",
+"region": "Oceania",
+"subregion": "Melanesia",
+"neighbors": [],
+"parts": [
+"SLB"
+]
+},
+"SVK": {
+"iso2": "sk",
+"lat": 48.681,
+"lng": 19.701,
+"span": 3.748,
+"area": 48340,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Eastern Europe",
+"neighbors": [
+"AUT",
+"CZE",
+"HUN",
+"POL",
+"UKR"
+],
+"parts": [
+"SVK"
+]
+},
+"SVN": {
+"iso2": "si",
+"lat": 46.06076,
+"lng": 14.915312,
+"span": 2.174,
+"area": 20194,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Southern Europe",
+"neighbors": [
+"AUT",
+"HRV",
+"HUN",
+"ITA"
+],
+"parts": [
+"SVN"
+]
+},
+"SGP": {
+"iso2": "sg",
+"lat": 1.366587,
+"lng": 103.816925,
+"span": 0.346,
+"area": 485,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "South-Eastern Asia",
+"neighbors": [],
+"parts": [
+"SGP"
+]
+},
+"SLE": {
+"iso2": "sl",
+"lat": 8.452,
+"lng": -11.788,
+"span": 3.09,
+"area": 71876,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Western Africa",
+"neighbors": [
+"GIN",
+"LBR"
+],
+"parts": [
+"SLE"
+]
+},
+"SYC": {
+"iso2": "sc",
+"lat": -4.676659,
+"lng": 55.480175,
+"span": 0.227,
+"area": 174,
+"continent": "Seven seas (open ocean)",
+"region": "Africa",
+"subregion": "Eastern Africa",
+"neighbors": [],
+"parts": [
+"SYC"
+]
+},
+"SRB": {
+"iso2": "rs",
+"lat": 44.206,
+"lng": 20.908,
+"span": 3.927,
+"area": 77490,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Southern Europe",
+"neighbors": [
+"BGR",
+"BIH",
+"HRV",
+"HUN",
+"KOS",
+"MKD",
+"MNE",
+"ROU"
+],
+"parts": [
+"SRB"
+]
+},
+"SEN": {
+"iso2": "sn",
+"lat": 14.503,
+"lng": -14.459,
+"span": 5.957,
+"area": 197327,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Western Africa",
+"neighbors": [
+"GIN",
+"GMB",
+"GNB",
+"MLI",
+"MRT"
+],
+"parts": [
+"SEN"
+]
+},
+"SAU": {
+"iso2": "sa",
+"lat": 24.248,
+"lng": 45.129,
+"span": 19.17,
+"area": 1925836,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Western Asia",
+"neighbors": [
+"ARE",
+"IRQ",
+"JOR",
+"KWT",
+"OMN",
+"QAT",
+"YEM"
+],
+"parts": [
+"SAU"
+]
+},
+"STP": {
+"iso2": "st",
+"lat": 0.9709,
+"lng": 7.021,
+"span": 1.652,
+"area": 986,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Middle Africa",
+"neighbors": [],
+"parts": [
+"STP"
+]
+},
+"SMR": {
+"iso2": "sm",
+"lat": 43.933916,
+"lng": 12.441206,
+"span": 0.096,
+"area": 68,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Southern Europe",
+"neighbors": [
+"ITA"
+],
+"parts": [
+"SMR"
+]
+},
+"WSM": {
+"iso2": "ws",
+"lat": -13.639139,
+"lng": -172.438241,
+"span": 1.291,
+"area": 2702,
+"continent": "Oceania",
+"region": "Oceania",
+"subregion": "Polynesia",
+"neighbors": [],
+"parts": [
+"WSM"
+]
+},
+"VCT": {
+"iso2": "vc",
+"lat": 13.0879,
+"lng": -61.3359,
+"span": 0.664,
+"area": 311,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Caribbean",
+"neighbors": [],
+"parts": [
+"VCT"
+]
+},
+"LCA": {
+"iso2": "lc",
+"lat": 13.892371,
+"lng": -60.980094,
+"span": 0.376,
+"area": 551,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Caribbean",
+"neighbors": [],
+"parts": [
+"LCA"
+]
+},
+"KNA": {
+"iso2": "kn",
+"lat": 17.336558,
+"lng": -62.757975,
+"span": 0.302,
+"area": 233,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Caribbean",
+"neighbors": [],
+"parts": [
+"KNA"
+]
+},
+"RWA": {
+"iso2": "rw",
+"lat": -1.897196,
+"lng": 30.103894,
+"span": 2.018,
+"area": 25386,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Eastern Africa",
+"neighbors": [
+"BDI",
+"COD",
+"TZA",
+"UGA"
+],
+"parts": [
+"RWA"
+]
+},
+"RUS": {
+"iso2": "ru",
+"lat": 59.465,
+"lng": 103.676,
+"span": 77.555,
+"area": 16879629,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Eastern Europe",
+"neighbors": [
+"AZE",
+"BLR",
+"CHN",
+"EST",
+"FIN",
+"GEO",
+"KAZ",
+"LTU",
+"LVA",
+"MNG",
+"NOR",
+"POL",
+"PRK",
+"UKR"
+],
+"parts": [
+"RUS"
+]
+},
+"ROU": {
+"iso2": "ro",
+"lat": 45.967,
+"lng": 24.974,
+"span": 6.578,
+"area": 235771,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Eastern Europe",
+"neighbors": [
+"BGR",
+"HUN",
+"MDA",
+"SRB",
+"UKR"
+],
+"parts": [
+"ROU"
+]
+},
+"QAT": {
+"iso2": "qa",
+"lat": 25.237383,
+"lng": 51.143509,
+"span": 1.589,
+"area": 11074,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Western Asia",
+"neighbors": [
+"SAU"
+],
+"parts": [
+"QAT"
+]
+},
+"PRT": {
+"iso2": "pt",
+"lat": 39.571,
+"lng": -7.846,
+"span": 5.132,
+"area": 90757,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Southern Europe",
+"neighbors": [
+"ESP"
+],
+"parts": [
+"PRT"
+]
+},
+"POL": {
+"iso2": "pl",
+"lat": 51.929,
+"lng": 19.117,
+"span": 6.152,
+"area": 312543,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Eastern Europe",
+"neighbors": [
+"BLR",
+"CZE",
+"DEU",
+"LTU",
+"RUS",
+"SVK",
+"UKR"
+],
+"parts": [
+"POL"
+]
+},
+"PHL": {
+"iso2": "ph",
+"lat": 12.122,
+"lng": 121.781,
+"span": 14.123,
+"area": 290304,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "South-Eastern Asia",
+"neighbors": [],
+"parts": [
+"PHL"
+]
+},
+"PER": {
+"iso2": "pe",
+"lat": -9.194,
+"lng": -75.011,
+"span": 18.304,
+"area": 1296280,
+"continent": "South America",
+"region": "Americas",
+"subregion": "South America",
+"neighbors": [
+"BOL",
+"BRA",
+"CHL",
+"COL",
+"ECU"
+],
+"parts": [
+"PER"
+]
+},
+"PRY": {
+"iso2": "py",
+"lat": -23.42,
+"lng": -58.446,
+"span": 8.268,
+"area": 400904,
+"continent": "South America",
+"region": "Americas",
+"subregion": "South America",
+"neighbors": [
+"ARG",
+"BOL",
+"BRA"
+],
+"parts": [
+"PRY"
+]
+},
+"PNG": {
+"iso2": "pg",
+"lat": -6.004,
+"lng": 148.41,
+"span": 15.013,
+"area": 464291,
+"continent": "Oceania",
+"region": "Oceania",
+"subregion": "Melanesia",
+"neighbors": [
+"IDN"
+],
+"parts": [
+"PNG"
+]
+},
+"PAN": {
+"iso2": "pa",
+"lat": 8.409,
+"lng": -80.112,
+"span": 5.769,
+"area": 74244,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Central America",
+"neighbors": [
+"COL",
+"CRI"
+],
+"parts": [
+"PAN"
+]
+},
+"PLW": {
+"iso2": "pw",
+"lat": 5.367,
+"lng": 132.897,
+"span": 4.69,
+"area": 341,
+"continent": "Oceania",
+"region": "Oceania",
+"subregion": "Micronesia",
+"neighbors": [],
+"parts": [
+"PLW"
+]
+},
+"PAK": {
+"iso2": "pk",
+"lat": 30.395,
+"lng": 68.946,
+"span": 13.978,
+"area": 873770,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Southern Asia",
+"neighbors": [
+"AFG",
+"CHN",
+"IND",
+"IRN"
+],
+"parts": [
+"PAK"
+]
+},
+"OMN": {
+"iso2": "om",
+"lat": 21.502,
+"lng": 55.908,
+"span": 9.708,
+"area": 312071,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Western Asia",
+"neighbors": [
+"ARE",
+"SAU",
+"YEM"
+],
+"parts": [
+"OMN"
+]
+},
+"NOR": {
+"iso2": "no",
+"lat": 69.249,
+"lng": 17.88,
+"span": 22.457,
+"area": 384249,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Northern Europe",
+"neighbors": [
+"FIN",
+"RUS",
+"SWE"
+],
+"parts": [
+"NOR"
+]
+},
+"PRK": {
+"iso2": "kp",
+"lat": 40.359,
+"lng": 127.518,
+"span": 5.279,
+"area": 122493,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Eastern Asia",
+"neighbors": [
+"CHN",
+"KOR",
+"RUS"
+],
+"parts": [
+"PRK"
+]
+},
+"NGA": {
+"iso2": "ng",
+"lat": 9.075,
+"lng": 8.657,
+"span": 11.792,
+"area": 911550,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Western Africa",
+"neighbors": [
+"BEN",
+"CMR",
+"NER",
+"TCD"
+],
+"parts": [
+"NGA"
+]
+},
+"NER": {
+"iso2": "ne",
+"lat": 17.607,
+"lng": 8.064,
+"span": 15.059,
+"area": 1185041,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Western Africa",
+"neighbors": [
+"BEN",
+"BFA",
+"DZA",
+"LBY",
+"MLI",
+"NGA",
+"TCD"
+],
+"parts": [
+"NER"
+]
+},
+"NIC": {
+"iso2": "ni",
+"lat": 12.872,
+"lng": -85.414,
+"span": 4.399,
+"area": 129243,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Central America",
+"neighbors": [
+"CRI",
+"HND"
+],
+"parts": [
+"NIC"
+]
+},
+"NZL": {
+"iso2": "nz",
+"lat": -40.53,
+"lng": 172.507,
+"span": 12.202,
+"area": 266854,
+"continent": "Oceania",
+"region": "Oceania",
+"subregion": "Australia and New Zealand",
+"neighbors": [],
+"parts": [
+"NZL"
+]
+},
+"NLD": {
+"iso2": "nl",
+"lat": 52.422211,
+"lng": 5.61144,
+"span": 2.875,
+"area": 37132,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Western Europe",
+"neighbors": [
+"BEL",
+"DEU"
+],
+"parts": [
+"NLD"
+]
+},
+"NPL": {
+"iso2": "np",
+"lat": 28.374,
+"lng": 84.107,
+"span": 7.136,
+"area": 147193,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Southern Asia",
+"neighbors": [
+"CHN",
+"IND"
+],
+"parts": [
+"NPL"
+]
+},
+"NRU": {
+"iso2": "nr",
+"lat": -0.520261,
+"lng": 166.932644,
+"span": 0.061,
+"area": 28,
+"continent": "Oceania",
+"region": "Oceania",
+"subregion": "Micronesia",
+"neighbors": [],
+"parts": [
+"NRU"
+]
+},
+"NAM": {
+"iso2": "na",
+"lat": -22.953,
+"lng": 18.49,
+"span": 12.465,
+"area": 824631,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Southern Africa",
+"neighbors": [
+"AGO",
+"BWA",
+"ZAF",
+"ZMB",
+"ZWE"
+],
+"parts": [
+"NAM"
+]
+},
+"MOZ": {
+"iso2": "mz",
+"lat": -18.663,
+"lng": 35.533,
+"span": 16.397,
+"area": 790848,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Eastern Africa",
+"neighbors": [
+"MWI",
+"SWZ",
+"TZA",
+"ZAF",
+"ZMB",
+"ZWE"
+],
+"parts": [
+"MOZ"
+]
+},
+"MAR": {
+"iso2": "ma",
+"lat": 28.675,
+"lng": -9.034,
+"span": 14.509,
+"area": 582387,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Northern Africa",
+"neighbors": [
+"DZA"
+],
+"parts": [
+"MAR"
+]
+},
+"MNE": {
+"iso2": "me",
+"lat": 42.803101,
+"lng": 19.143727,
+"span": 1.673,
+"area": 13667,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Southern Europe",
+"neighbors": [
+"ALB",
+"BIH",
+"HRV",
+"KOS",
+"SRB"
+],
+"parts": [
+"MNE"
+]
+},
+"MNG": {
+"iso2": "mn",
+"lat": 46.856,
+"lng": 103.821,
+"span": 21.988,
+"area": 1560406,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Eastern Asia",
+"neighbors": [
+"CHN",
+"RUS"
+],
+"parts": [
+"MNG"
+]
+},
+"MDA": {
+"iso2": "md",
+"lat": 46.964,
+"lng": 28.375,
+"span": 3.027,
+"area": 33117,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Eastern Europe",
+"neighbors": [
+"ROU",
+"UKR"
+],
+"parts": [
+"MDA"
+]
+},
+"MCO": {
+"iso2": "mc",
+"lat": 43.739652,
+"lng": 7.398291,
+"span": 0.044,
+"area": 12,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Western Europe",
+"neighbors": [
+"FRA"
+],
+"parts": [
+"MCO"
+]
+},
+"MEX": {
+"iso2": "mx",
+"lat": 23.63,
+"lng": -101.95,
+"span": 27.811,
+"area": 1962272,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Central America",
+"neighbors": [
+"BLZ",
+"GTM",
+"USA"
+],
+"parts": [
+"MEX"
+]
+},
+"MUS": {
+"iso2": "mu",
+"lat": -20.299506,
+"lng": 57.565848,
+"span": 0.523,
+"area": 1879,
+"continent": "Seven seas (open ocean)",
+"region": "Africa",
+"subregion": "Eastern Africa",
+"neighbors": [],
+"parts": [
+"MUS"
+]
+},
+"MRT": {
+"iso2": "mr",
+"lat": 21.016,
+"lng": -10.943,
+"span": 12.541,
+"area": 1038341,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Western Africa",
+"neighbors": [
+"DZA",
+"MLI",
+"SEN"
+],
+"parts": [
+"MRT"
+]
+},
+"MLT": {
+"iso2": "mt",
+"lat": 35.892886,
+"lng": 14.433005,
+"span": 0.312,
+"area": 274,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Southern Europe",
+"neighbors": [],
+"parts": [
+"MLT"
+]
+},
+"MLI": {
+"iso2": "ml",
+"lat": 17.569,
+"lng": -4.023,
+"span": 15.745,
+"area": 1258201,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Western Africa",
+"neighbors": [
+"BFA",
+"CIV",
+"DZA",
+"GIN",
+"MRT",
+"NER",
+"SEN"
+],
+"parts": [
+"MLI"
+]
+},
+"MDV": {
+"iso2": "mv",
+"lat": 4.174441,
+"lng": 73.507554,
+"span": 1.018,
+"area": 66,
+"continent": "Seven seas (open ocean)",
+"region": "Asia",
+"subregion": "Southern Asia",
+"neighbors": [],
+"parts": [
+"MDV"
+]
+},
+"MYS": {
+"iso2": "my",
+"lat": 4.107,
+"lng": 109.693,
+"span": 19.098,
+"area": 327643,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "South-Eastern Asia",
+"neighbors": [
+"BRN",
+"IDN",
+"THA"
+],
+"parts": [
+"MYS"
+]
+},
+"MWI": {
+"iso2": "mw",
+"lat": -13.263,
+"lng": 34.282,
+"span": 7.736,
+"area": 119795,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Eastern Africa",
+"neighbors": [
+"MOZ",
+"TZA",
+"ZMB"
+],
+"parts": [
+"MWI"
+]
+},
+"MDG": {
+"iso2": "mg",
+"lat": -18.825,
+"lng": 46.87,
+"span": 13.491,
+"area": 594596,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Eastern Africa",
+"neighbors": [],
+"parts": [
+"MDG"
+]
+},
+"MKD": {
+"iso2": "mk",
+"lat": 41.558223,
+"lng": 21.555839,
+"span": 1.912,
+"area": 25364,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Southern Europe",
+"neighbors": [
+"ALB",
+"BGR",
+"GRC",
+"KOS",
+"SRB"
+],
+"parts": [
+"MKD"
+]
+},
+"LUX": {
+"iso2": "lu",
+"lat": 49.733732,
+"lng": 6.07762,
+"span": 0.722,
+"area": 2612,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Western Europe",
+"neighbors": [
+"BEL",
+"DEU",
+"FRA"
+],
+"parts": [
+"LUX"
+]
+},
+"LTU": {
+"iso2": "lt",
+"lat": 55.152,
+"lng": 23.838,
+"span": 3.357,
+"area": 64518,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Northern Europe",
+"neighbors": [
+"BLR",
+"LVA",
+"POL",
+"RUS"
+],
+"parts": [
+"LTU"
+]
+},
+"LIE": {
+"iso2": "li",
+"lat": 47.111405,
+"lng": 9.559439,
+"span": 0.213,
+"area": 138,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Western Europe",
+"neighbors": [
+"AUT",
+"CHE"
+],
+"parts": [
+"LIE"
+]
+},
+"LBY": {
+"iso2": "ly",
+"lat": 26.339,
+"lng": 17.23,
+"span": 14.196,
+"area": 1626507,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Northern Africa",
+"neighbors": [
+"DZA",
+"EGY",
+"NER",
+"SDN",
+"TCD",
+"TUN"
+],
+"parts": [
+"LBY"
+]
+},
+"LBR": {
+"iso2": "lr",
+"lat": 6.445,
+"lng": -9.454,
+"span": 4.186,
+"area": 95667,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Western Africa",
+"neighbors": [
+"CIV",
+"GIN",
+"SLE"
+],
+"parts": [
+"LBR"
+]
+},
+"LSO": {
+"iso2": "ls",
+"lat": -29.480158,
+"lng": 28.246639,
+"span": 2.061,
+"area": 30028,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Southern Africa",
+"neighbors": [
+"ZAF"
+],
+"parts": [
+"LSO"
+]
+},
+"LBN": {
+"iso2": "lb",
+"lat": 34.133368,
+"lng": 35.992892,
+"span": 1.603,
+"area": 10011,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Western Asia",
+"neighbors": [
+"ISR",
+"SYR"
+],
+"parts": [
+"LBN"
+]
+},
+"LVA": {
+"iso2": "lv",
+"lat": 56.865,
+"lng": 24.608,
+"span": 3.929,
+"area": 64260,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Northern Europe",
+"neighbors": [
+"BLR",
+"EST",
+"LTU",
+"RUS"
+],
+"parts": [
+"LVA"
+]
+},
+"LAO": {
+"iso2": "la",
+"lat": 18.208,
+"lng": 103.884,
+"span": 8.574,
+"area": 228945,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "South-Eastern Asia",
+"neighbors": [
+"CHN",
+"KHM",
+"MMR",
+"THA",
+"VNM"
+],
+"parts": [
+"LAO"
+]
+},
+"KGZ": {
+"iso2": "kg",
+"lat": 41.224,
+"lng": 74.738,
+"span": 8.286,
+"area": 199206,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Central Asia",
+"neighbors": [
+"CHN",
+"KAZ",
+"TJK",
+"UZB"
+],
+"parts": [
+"KGZ"
+]
+},
+"KWT": {
+"iso2": "kw",
+"lat": 29.413628,
+"lng": 47.313999,
+"span": 1.666,
+"area": 17329,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Western Asia",
+"neighbors": [
+"IRQ",
+"SAU"
+],
+"parts": [
+"KWT"
+]
+},
+"KOS": {
+"iso2": "xk",
+"lat": 42.593587,
+"lng": 20.860719,
+"span": 1.407,
+"area": 10912,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Southern Europe",
+"neighbors": [
+"ALB",
+"MKD",
+"MNE",
+"SRB"
+],
+"parts": [
+"KOS"
+]
+},
+"KIR": {
+"iso2": "ki",
+"lat": -3.767,
+"lng": -161.755,
+"span": 19.902,
+"area": 938,
+"continent": "Oceania",
+"region": "Oceania",
+"subregion": "Micronesia",
+"neighbors": [],
+"parts": [
+"KIR"
+]
+},
+"KEN": {
+"iso2": "ke",
+"lat": 0.4,
+"lng": 37.892,
+"span": 10.185,
+"area": 594833,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Eastern Africa",
+"neighbors": [
+"ETH",
+"SDS",
+"SOM",
+"TZA",
+"UGA"
+],
+"parts": [
+"KEN"
+]
+},
+"KAZ": {
+"iso2": "kz",
+"lat": 47.999,
+"lng": 66.966,
+"span": 27.243,
+"area": 2712770,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Central Asia",
+"neighbors": [
+"CHN",
+"KGZ",
+"RUS",
+"TKM",
+"UZB"
+],
+"parts": [
+"KAZ"
+]
+},
+"JOR": {
+"iso2": "jo",
+"lat": 31.281,
+"lng": 37.122,
+"span": 4.182,
+"area": 88859,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Western Asia",
+"neighbors": [
+"IRQ",
+"ISR",
+"PSX",
+"SAU",
+"SYR"
+],
+"parts": [
+"JOR"
+]
+},
+"JPN": {
+"iso2": "jp",
+"lat": 38.262,
+"lng": 137.51,
+"span": 14.494,
+"area": 370098,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Eastern Asia",
+"neighbors": [],
+"parts": [
+"JPN"
+]
+},
+"JAM": {
+"iso2": "jm",
+"lat": 18.137124,
+"lng": -77.318767,
+"span": 2.023,
+"area": 10932,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Caribbean",
+"neighbors": [],
+"parts": [
+"JAM"
+]
+},
+"ITA": {
+"iso2": "it",
+"lat": 41.885,
+"lng": 12.557,
+"span": 10.394,
+"area": 300356,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Southern Europe",
+"neighbors": [
+"AUT",
+"CHE",
+"FRA",
+"SMR",
+"SVN",
+"VAT"
+],
+"parts": [
+"ITA"
+]
+},
+"ISR": {
+"iso2": "il",
+"lat": 31.447,
+"lng": 35.067,
+"span": 3.938,
+"area": 22050,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Western Asia",
+"neighbors": [
+"EGY",
+"JOR",
+"LBN",
+"PSX",
+"SYR"
+],
+"parts": [
+"ISR"
+]
+},
+"PSX": {
+"iso2": "ps",
+"lat": 32.047431,
+"lng": 35.291341,
+"span": 1.326,
+"area": 6333,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Western Asia",
+"neighbors": [
+"EGY",
+"ISR",
+"JOR"
+],
+"parts": [
+"PSX"
+]
+},
+"IRL": {
+"iso2": "ie",
+"lat": 53.42,
+"lng": -8.209,
+"span": 3.892,
+"area": 68699,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Northern Europe",
+"neighbors": [
+"GBR"
+],
+"parts": [
+"IRL"
+]
+},
+"IRQ": {
+"iso2": "iq",
+"lat": 33.218,
+"lng": 43.66,
+"span": 8.308,
+"area": 437456,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Western Asia",
+"neighbors": [
+"IRN",
+"JOR",
+"KWT",
+"SAU",
+"SYR",
+"TUR"
+],
+"parts": [
+"IRQ"
+]
+},
+"IRN": {
+"iso2": "ir",
+"lat": 32.435,
+"lng": 53.664,
+"span": 16.274,
+"area": 1622815,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Southern Asia",
+"neighbors": [
+"AFG",
+"ARM",
+"AZE",
+"IRQ",
+"PAK",
+"TKM",
+"TUR"
+],
+"parts": [
+"IRN"
+]
+},
+"IDN": {
+"iso2": "id",
+"lat": -2.359,
+"lng": 110.22,
+"span": 30.002,
+"area": 1872154,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "South-Eastern Asia",
+"neighbors": [
+"MYS",
+"PNG",
+"TLS"
+],
+"parts": [
+"IDN"
+]
+},
+"IND": {
+"iso2": "in",
+"lat": 21.787,
+"lng": 82.754,
+"span": 27.418,
+"area": 3155821,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Southern Asia",
+"neighbors": [
+"BGD",
+"BTN",
+"CHN",
+"MMR",
+"NPL",
+"PAK"
+],
+"parts": [
+"IND"
+]
+},
+"ISL": {
+"iso2": "is",
+"lat": 64.966,
+"lng": -19.016,
+"span": 4.621,
+"area": 101161,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Northern Europe",
+"neighbors": [],
+"parts": [
+"ISL"
+]
+},
+"HUN": {
+"iso2": "hu",
+"lat": 47.153,
+"lng": 19.485,
+"span": 4.613,
+"area": 92959,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Eastern Europe",
+"neighbors": [
+"AUT",
+"HRV",
+"ROU",
+"SRB",
+"SVK",
+"SVN",
+"UKR"
+],
+"parts": [
+"HUN"
+]
+},
+"HND": {
+"iso2": "hn",
+"lat": 14.747,
+"lng": -86.26,
+"span": 6.001,
+"area": 113514,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Central America",
+"neighbors": [
+"GTM",
+"NIC",
+"SLV"
+],
+"parts": [
+"HND"
+]
+},
+"HTI": {
+"iso2": "ht",
+"lat": 19.263784,
+"lng": -72.224051,
+"span": 2.677,
+"area": 26805,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Caribbean",
+"neighbors": [
+"DOM"
+],
+"parts": [
+"HTI"
+]
+},
+"GUY": {
+"iso2": "gy",
+"lat": 4.875,
+"lng": -58.937,
+"span": 7.348,
+"area": 211947,
+"continent": "South America",
+"region": "Americas",
+"subregion": "South America",
+"neighbors": [
+"BRA",
+"SUR",
+"VEN"
+],
+"parts": [
+"GUY"
+]
+},
+"GNB": {
+"iso2": "gw",
+"lat": 12.163712,
+"lng": -14.52413,
+"span": 2.974,
+"area": 32056,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Western Africa",
+"neighbors": [
+"GIN",
+"SEN"
+],
+"parts": [
+"GNB"
+]
+},
+"GIN": {
+"iso2": "gn",
+"lat": 9.945,
+"lng": -11.366,
+"span": 7.259,
+"area": 244925,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Western Africa",
+"neighbors": [
+"CIV",
+"GNB",
+"LBR",
+"MLI",
+"SEN",
+"SLE"
+],
+"parts": [
+"GIN"
+]
+},
+"GTM": {
+"iso2": "gt",
+"lat": 15.776,
+"lng": -90.232,
+"span": 4.08,
+"area": 108480,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Central America",
+"neighbors": [
+"BLZ",
+"HND",
+"MEX",
+"SLV"
+],
+"parts": [
+"GTM"
+]
+},
+"GRD": {
+"iso2": "gd",
+"lat": 12.113156,
+"lng": -61.680461,
+"span": 0.229,
+"area": 286,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Caribbean",
+"neighbors": [],
+"parts": [
+"GRD"
+]
+},
+"GRC": {
+"iso2": "gr",
+"lat": 38.339,
+"lng": 23.939,
+"span": 6.809,
+"area": 130167,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Southern Europe",
+"neighbors": [
+"ALB",
+"BGR",
+"MKD",
+"TUR"
+],
+"parts": [
+"GRC"
+]
+},
+"GHA": {
+"iso2": "gh",
+"lat": 7.965,
+"lng": -1.028,
+"span": 6.404,
+"area": 239565,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Western Africa",
+"neighbors": [
+"BFA",
+"CIV",
+"TGO"
+],
+"parts": [
+"GHA"
+]
+},
+"DEU": {
+"iso2": "de",
+"lat": 51.169,
+"lng": 10.437,
+"span": 7.78,
+"area": 356162,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Western Europe",
+"neighbors": [
+"AUT",
+"BEL",
+"CHE",
+"CZE",
+"DNK",
+"FRA",
+"LUX",
+"NLD",
+"POL"
+],
+"parts": [
+"DEU"
+]
+},
+"GEO": {
+"iso2": "ge",
+"lat": 42.32,
+"lng": 43.325,
+"span": 4.95,
+"area": 69305,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Western Asia",
+"neighbors": [
+"ARM",
+"AZE",
+"RUS",
+"TUR"
+],
+"parts": [
+"GEO"
+]
+},
+"GMB": {
+"iso2": "gm",
+"lat": 13.641721,
+"lng": -14.998318,
+"span": 2.916,
+"area": 10314,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Western Africa",
+"neighbors": [
+"SEN"
+],
+"parts": [
+"GMB"
+]
+},
+"GAB": {
+"iso2": "ga",
+"lat": -0.807,
+"lng": 11.592,
+"span": 6.219,
+"area": 260662,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Middle Africa",
+"neighbors": [
+"CMR",
+"COG",
+"GNQ"
+],
+"parts": [
+"GAB"
+]
+},
+"FRA": {
+"iso2": "fr",
+"lat": 46.241,
+"lng": 2.397,
+"span": 9.903,
+"area": 635043,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Western Europe",
+"neighbors": [
+"AND",
+"BEL",
+"CHE",
+"DEU",
+"ESP",
+"ITA",
+"LUX",
+"MCO"
+],
+"parts": [
+"FRA"
+]
+},
+"FIN": {
+"iso2": "fi",
+"lat": 64.94,
+"lng": 26.079,
+"span": 10.249,
+"area": 330493,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Northern Europe",
+"neighbors": [
+"NOR",
+"RUS",
+"SWE"
+],
+"parts": [
+"FIN"
+]
+},
+"FJI": {
+"iso2": "fj",
+"lat": -17.091,
+"lng": 178.168,
+"span": 9.229,
+"area": 18407,
+"continent": "Oceania",
+"region": "Oceania",
+"subregion": "Melanesia",
+"neighbors": [],
+"parts": [
+"FJI"
+]
+},
+"ETH": {
+"iso2": "et",
+"lat": 9.154,
+"lng": 40.489,
+"span": 14.789,
+"area": 1131782,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Eastern Africa",
+"neighbors": [
+"DJI",
+"ERI",
+"KEN",
+"SDN",
+"SDS",
+"SOM"
+],
+"parts": [
+"ETH"
+]
+},
+"EST": {
+"iso2": "ee",
+"lat": 58.582,
+"lng": 25.003,
+"span": 3.282,
+"area": 45452,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Northern Europe",
+"neighbors": [
+"LVA",
+"RUS"
+],
+"parts": [
+"EST"
+]
+},
+"ERI": {
+"iso2": "er",
+"lat": 15.191,
+"lng": 39.772,
+"span": 6.456,
+"area": 123679,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Eastern Africa",
+"neighbors": [
+"DJI",
+"ETH",
+"SDN"
+],
+"parts": [
+"ERI"
+]
+},
+"GNQ": {
+"iso2": "gq",
+"lat": 2.333,
+"lng": 8.9902,
+"span": 2.899,
+"area": 26644,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Middle Africa",
+"neighbors": [
+"CMR",
+"GAB"
+],
+"parts": [
+"GNQ"
+]
+},
+"SLV": {
+"iso2": "sv",
+"lat": 13.685371,
+"lng": -88.890124,
+"span": 2.322,
+"area": 20392,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Central America",
+"neighbors": [
+"GTM",
+"HND"
+],
+"parts": [
+"SLV"
+]
+},
+"EGY": {
+"iso2": "eg",
+"lat": 26.825,
+"lng": 30.787,
+"span": 10.859,
+"area": 1003581,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Northern Africa",
+"neighbors": [
+"ISR",
+"LBY",
+"PSX",
+"SDN"
+],
+"parts": [
+"EGY"
+]
+},
+"ECU": {
+"iso2": "ec",
+"lat": -1.768,
+"lng": -78.106,
+"span": 6.446,
+"area": 255667,
+"continent": "South America",
+"region": "Americas",
+"subregion": "South America",
+"neighbors": [
+"COL",
+"PER"
+],
+"parts": [
+"ECU"
+]
+},
+"DOM": {
+"iso2": "do",
+"lat": 18.775,
+"lng": -70.17,
+"span": 3.466,
+"area": 48589,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Caribbean",
+"neighbors": [
+"HTI"
+],
+"parts": [
+"DOM"
+]
+},
+"DMA": {
+"iso2": "dm",
+"lat": 15.458829,
+"lng": -61.344958,
+"span": 0.406,
+"area": 698,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Caribbean",
+"neighbors": [],
+"parts": [
+"DMA"
+]
+},
+"DJI": {
+"iso2": "dj",
+"lat": 11.976343,
+"lng": 42.498825,
+"span": 1.768,
+"area": 21704,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Eastern Africa",
+"neighbors": [
+"ERI",
+"ETH",
+"SOM"
+],
+"parts": [
+"DJI"
+]
+},
+"DNK": {
+"iso2": "dk",
+"lat": 56.183,
+"lng": 11.629,
+"span": 3.905,
+"area": 42417,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Northern Europe",
+"neighbors": [
+"DEU"
+],
+"parts": [
+"DNK"
+]
+},
+"CZE": {
+"iso2": "cz",
+"lat": 49.807,
+"lng": 15.461,
+"span": 4.351,
+"area": 78482,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Eastern Europe",
+"neighbors": [
+"AUT",
+"DEU",
+"POL",
+"SVK"
+],
+"parts": [
+"CZE"
+]
+},
+"CYP": {
+"iso2": "cy",
+"lat": 34.913329,
+"lng": 33.084182,
+"span": 1.845,
+"area": 9180,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Western Asia",
+"neighbors": [],
+"parts": [
+"CYP",
+"CYN"
+]
+},
+"CUB": {
+"iso2": "cu",
+"lat": 21.523,
+"lng": -79.512,
+"span": 10.001,
+"area": 109295,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Caribbean",
+"neighbors": [],
+"parts": [
+"CUB"
+]
+},
+"HRV": {
+"iso2": "hr",
+"lat": 44.484,
+"lng": 16.459,
+"span": 4.198,
+"area": 54421,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Southern Europe",
+"neighbors": [
+"BIH",
+"HUN",
+"MNE",
+"SRB",
+"SVN"
+],
+"parts": [
+"HRV"
+]
+},
+"CIV": {
+"iso2": "ci",
+"lat": 7.538,
+"lng": -5.555,
+"span": 6.373,
+"area": 322296,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Western Africa",
+"neighbors": [
+"BFA",
+"GHA",
+"GIN",
+"LBR",
+"MLI"
+],
+"parts": [
+"CIV"
+]
+},
+"CRI": {
+"iso2": "cr",
+"lat": 9.63,
+"lng": -84.236,
+"span": 3.297,
+"area": 51513,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Central America",
+"neighbors": [
+"NIC",
+"PAN"
+],
+"parts": [
+"CRI"
+]
+},
+"COD": {
+"iso2": "cd",
+"lat": -4.071,
+"lng": 21.744,
+"span": 19.012,
+"area": 2334619,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Middle Africa",
+"neighbors": [
+"AGO",
+"BDI",
+"CAF",
+"COG",
+"RWA",
+"SDS",
+"TZA",
+"UGA",
+"ZMB"
+],
+"parts": [
+"COD"
+]
+},
+"COG": {
+"iso2": "cg",
+"lat": -0.658,
+"lng": 14.876,
+"span": 8.692,
+"area": 346875,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Middle Africa",
+"neighbors": [
+"AGO",
+"CAF",
+"CMR",
+"COD",
+"GAB"
+],
+"parts": [
+"COG"
+]
+},
+"COM": {
+"iso2": "km",
+"lat": -11.727683,
+"lng": 43.318094,
+"span": 1.272,
+"area": 1586,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Eastern Africa",
+"neighbors": [],
+"parts": [
+"COM"
+]
+},
+"COL": {
+"iso2": "co",
+"lat": 4.099,
+"lng": -72.951,
+"span": 16.67,
+"area": 1139428,
+"continent": "South America",
+"region": "Americas",
+"subregion": "South America",
+"neighbors": [
+"BRA",
+"ECU",
+"PAN",
+"PER",
+"VEN"
+],
+"parts": [
+"COL"
+]
+},
+"CHN": {
+"iso2": "cn",
+"lat": 36.91,
+"lng": 104.18,
+"span": 48.891,
+"area": 9371189,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Eastern Asia",
+"neighbors": [
+"AFG",
+"BTN",
+"IND",
+"KAZ",
+"KGZ",
+"LAO",
+"MMR",
+"MNG",
+"NPL",
+"PAK",
+"PRK",
+"RUS",
+"TJK",
+"VNM"
+],
+"parts": [
+"CHN"
+]
+},
+"CHL": {
+"iso2": "cl",
+"lat": -36.208,
+"lng": -72.999,
+"span": 37.404,
+"area": 737446,
+"continent": "South America",
+"region": "Americas",
+"subregion": "South America",
+"neighbors": [
+"ARG",
+"BOL",
+"PER"
+],
+"parts": [
+"CHL"
+]
+},
+"TCD": {
+"iso2": "td",
+"lat": 15.46,
+"lng": 18.716,
+"span": 15.97,
+"area": 1270984,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Middle Africa",
+"neighbors": [
+"CAF",
+"CMR",
+"LBY",
+"NER",
+"NGA",
+"SDN"
+],
+"parts": [
+"TCD"
+]
+},
+"CAF": {
+"iso2": "cf",
+"lat": 6.633,
+"lng": 20.917,
+"span": 12.885,
+"area": 620983,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Middle Africa",
+"neighbors": [
+"CMR",
+"COD",
+"COG",
+"SDN",
+"SDS",
+"TCD"
+],
+"parts": [
+"CAF"
+]
+},
+"CPV": {
+"iso2": "cv",
+"lat": 15.074761,
+"lng": -23.639434,
+"span": 2.557,
+"area": 3585,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Western Africa",
+"neighbors": [],
+"parts": [
+"CPV"
+]
+},
+"CAN": {
+"iso2": "ca",
+"lat": 62.395,
+"lng": -98.337,
+"span": 41.441,
+"area": 9872058,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Northern America",
+"neighbors": [
+"USA"
+],
+"parts": [
+"CAN"
+]
+},
+"CMR": {
+"iso2": "cm",
+"lat": 7.377,
+"lng": 12.358,
+"span": 11.402,
+"area": 465881,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Middle Africa",
+"neighbors": [
+"CAF",
+"COG",
+"GAB",
+"GNQ",
+"NGA",
+"TCD"
+],
+"parts": [
+"CMR"
+]
+},
+"KHM": {
+"iso2": "kh",
+"lat": 12.558,
+"lng": 104.963,
+"span": 5.159,
+"area": 181362,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "South-Eastern Asia",
+"neighbors": [
+"LAO",
+"THA",
+"VNM"
+],
+"parts": [
+"KHM"
+]
+},
+"MMR": {
+"iso2": "mm",
+"lat": 19.276,
+"lng": 96.663,
+"span": 18.482,
+"area": 662764,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "South-Eastern Asia",
+"neighbors": [
+"BGD",
+"CHN",
+"IND",
+"LAO",
+"THA"
+],
+"parts": [
+"MMR"
+]
+},
+"BDI": {
+"iso2": "bi",
+"lat": -3.332836,
+"lng": 29.917086,
+"span": 2.143,
+"area": 27207,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Eastern Africa",
+"neighbors": [
+"COD",
+"RWA",
+"TZA"
+],
+"parts": [
+"BDI"
+]
+},
+"BFA": {
+"iso2": "bf",
+"lat": 12.251,
+"lng": -1.567,
+"span": 7.732,
+"area": 273683,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Western Africa",
+"neighbors": [
+"BEN",
+"CIV",
+"GHA",
+"MLI",
+"NER",
+"TGO"
+],
+"parts": [
+"BFA"
+]
+},
+"BGR": {
+"iso2": "bg",
+"lat": 42.741,
+"lng": 25.465,
+"span": 4.584,
+"area": 112418,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Eastern Europe",
+"neighbors": [
+"GRC",
+"MKD",
+"ROU",
+"SRB",
+"TUR"
+],
+"parts": [
+"BGR"
+]
+},
+"BRN": {
+"iso2": "bn",
+"lat": 4.448298,
+"lng": 114.551943,
+"span": 1.259,
+"area": 5672,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "South-Eastern Asia",
+"neighbors": [
+"MYS"
+],
+"parts": [
+"BRN"
+]
+},
+"BRA": {
+"iso2": "br",
+"lat": -14.242,
+"lng": -54.404,
+"span": 39.0,
+"area": 8499337,
+"continent": "South America",
+"region": "Americas",
+"subregion": "South America",
+"neighbors": [
+"ARG",
+"BOL",
+"COL",
+"GUY",
+"PER",
+"PRY",
+"SUR",
+"URY",
+"VEN"
+],
+"parts": [
+"BRA"
+]
+},
+"BWA": {
+"iso2": "bw",
+"lat": -22.321,
+"lng": 24.671,
+"span": 9.067,
+"area": 580622,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Southern Africa",
+"neighbors": [
+"NAM",
+"ZAF",
+"ZMB",
+"ZWE"
+],
+"parts": [
+"BWA"
+]
+},
+"BIH": {
+"iso2": "ba",
+"lat": 44.091051,
+"lng": 18.06841,
+"span": 2.771,
+"area": 51685,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Southern Europe",
+"neighbors": [
+"HRV",
+"MNE",
+"SRB"
+],
+"parts": [
+"BIH"
+]
+},
+"BOL": {
+"iso2": "bo",
+"lat": -16.301,
+"lng": -63.571,
+"span": 13.181,
+"area": 1090266,
+"continent": "South America",
+"region": "Americas",
+"subregion": "South America",
+"neighbors": [
+"ARG",
+"BRA",
+"CHL",
+"PER",
+"PRY"
+],
+"parts": [
+"BOL"
+]
+},
+"BTN": {
+"iso2": "bt",
+"lat": 27.536685,
+"lng": 90.040294,
+"span": 2.967,
+"area": 39877,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Southern Asia",
+"neighbors": [
+"CHN",
+"IND"
+],
+"parts": [
+"BTN"
+]
+},
+"BEN": {
+"iso2": "bj",
+"lat": 9.3,
+"lng": 2.299,
+"span": 6.167,
+"area": 116581,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Western Africa",
+"neighbors": [
+"BFA",
+"NER",
+"NGA",
+"TGO"
+],
+"parts": [
+"BEN"
+]
+},
+"BLZ": {
+"iso2": "bz",
+"lat": 17.202068,
+"lng": -88.712962,
+"span": 2.594,
+"area": 22780,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Central America",
+"neighbors": [
+"GTM",
+"MEX"
+],
+"parts": [
+"BLZ"
+]
+},
+"BEL": {
+"iso2": "be",
+"lat": 50.785392,
+"lng": 4.800448,
+"span": 2.442,
+"area": 30631,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Western Europe",
+"neighbors": [
+"DEU",
+"FRA",
+"LUX",
+"NLD"
+],
+"parts": [
+"BEL"
+]
+},
+"BLR": {
+"iso2": "by",
+"lat": 53.705,
+"lng": 27.943,
+"span": 5.644,
+"area": 206693,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Eastern Europe",
+"neighbors": [
+"LTU",
+"LVA",
+"POL",
+"RUS",
+"UKR"
+],
+"parts": [
+"BLR"
+]
+},
+"BRB": {
+"iso2": "bb",
+"lat": 13.163709,
+"lng": -59.568966,
+"span": 0.255,
+"area": 389,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Caribbean",
+"neighbors": [],
+"parts": [
+"BRB"
+]
+},
+"BGD": {
+"iso2": "bd",
+"lat": 23.681,
+"lng": 90.328,
+"span": 5.781,
+"area": 135650,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Southern Asia",
+"neighbors": [
+"IND",
+"MMR"
+],
+"parts": [
+"BGD"
+]
+},
+"BHR": {
+"iso2": "bh",
+"lat": 26.055972,
+"lng": 50.554816,
+"span": 0.44,
+"area": 542,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Western Asia",
+"neighbors": [],
+"parts": [
+"BHR"
+]
+},
+"BHS": {
+"iso2": "bs",
+"lat": 23.939,
+"lng": -75.866,
+"span": 6.003,
+"area": 12668,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Caribbean",
+"neighbors": [],
+"parts": [
+"BHS"
+]
+},
+"AZE": {
+"iso2": "az",
+"lat": 40.145,
+"lng": 47.567,
+"span": 4.279,
+"area": 86443,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Western Asia",
+"neighbors": [
+"ARM",
+"GEO",
+"IRN",
+"RUS",
+"TUR"
+],
+"parts": [
+"AZE"
+]
+},
+"AUT": {
+"iso2": "at",
+"lat": 47.7,
+"lng": 13.336,
+"span": 5.131,
+"area": 83910,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Western Europe",
+"neighbors": [
+"CHE",
+"CZE",
+"DEU",
+"HUN",
+"ITA",
+"LIE",
+"SVK",
+"SVN"
+],
+"parts": [
+"AUT"
+]
+},
+"AUS": {
+"iso2": "au",
+"lat": -24.926,
+"lng": 133.401,
+"span": 36.666,
+"area": 7705968,
+"continent": "Oceania",
+"region": "Oceania",
+"subregion": "Australia and New Zealand",
+"neighbors": [],
+"parts": [
+"AUS"
+]
+},
+"ARM": {
+"iso2": "am",
+"lat": 40.459077,
+"lng": 44.800564,
+"span": 2.422,
+"area": 29593,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Western Asia",
+"neighbors": [
+"AZE",
+"GEO",
+"IRN",
+"TUR"
+],
+"parts": [
+"ARM"
+]
+},
+"ARG": {
+"iso2": "ar",
+"lat": -37.08,
+"lng": -63.622,
+"span": 30.554,
+"area": 2782670,
+"continent": "South America",
+"region": "Americas",
+"subregion": "South America",
+"neighbors": [
+"BOL",
+"BRA",
+"CHL",
+"PRY",
+"URY"
+],
+"parts": [
+"ARG"
+]
+},
+"ATG": {
+"iso2": "ag",
+"lat": 17.352249,
+"lng": -61.790612,
+"span": 0.717,
+"area": 433,
+"continent": "North America",
+"region": "Americas",
+"subregion": "Caribbean",
+"neighbors": [],
+"parts": [
+"ATG"
+]
+},
+"AGO": {
+"iso2": "ao",
+"lat": -11.937,
+"lng": 17.895,
+"span": 12.165,
+"area": 1249454,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Middle Africa",
+"neighbors": [
+"COD",
+"COG",
+"NAM",
+"ZMB"
+],
+"parts": [
+"AGO"
+]
+},
+"AND": {
+"iso2": "ad",
+"lat": 42.547643,
+"lng": 1.539409,
+"span": 0.24,
+"area": 442,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Southern Europe",
+"neighbors": [
+"ESP",
+"FRA"
+],
+"parts": [
+"AND"
+]
+},
+"DZA": {
+"iso2": "dz",
+"lat": 28.04,
+"lng": 1.642,
+"span": 18.227,
+"area": 2322749,
+"continent": "Africa",
+"region": "Africa",
+"subregion": "Northern Africa",
+"neighbors": [
+"LBY",
+"MAR",
+"MLI",
+"MRT",
+"NER",
+"TUN"
+],
+"parts": [
+"DZA"
+]
+},
+"ALB": {
+"iso2": "al",
+"lat": 40.654855,
+"lng": 20.11384,
+"span": 2.994,
+"area": 28336,
+"continent": "Europe",
+"region": "Europe",
+"subregion": "Southern Europe",
+"neighbors": [
+"GRC",
+"KOS",
+"MKD",
+"MNE"
+],
+"parts": [
+"ALB"
+]
+},
+"AFG": {
+"iso2": "af",
+"lat": 33.924,
+"lng": 67.689,
+"span": 11.953,
+"area": 642052,
+"continent": "Asia",
+"region": "Asia",
+"subregion": "Southern Asia",
+"neighbors": [
+"CHN",
+"IRN",
+"PAK",
+"TJK",
+"TKM",
+"UZB"
+],
+"parts": [
+"AFG"
+]
+},
+"TUV": {
+"iso2": "tv",
+"lat": -8.513717,
+"lng": 179.209587,
+"span": 0.069,
+"area": 10,
+"continent": "Oceania",
+"region": "Oceania",
+"subregion": "Polynesia",
+"neighbors": [],
+"parts": [
+"TUV"
+]
+}
+}

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Geography Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="globe"></div>
+
+  <!-- Top bar -->
+  <header id="hud" class="hidden">
+    <button id="btn-menu" class="chip" title="Back to menu">☰ Menu</button>
+    <div id="hud-mid" class="chip">
+      <span id="hud-mode"></span>
+      <span class="dot">•</span>
+      <span id="hud-progress"></span>
+    </div>
+    <div class="hud-right">
+      <button id="btn-recenter" class="chip" title="Fly back to the country">◎ Recenter</button>
+      <label class="chip toggle" title="Move on by itself after each answer">
+        <input type="checkbox" id="auto-toggle">
+        <span class="switch"></span><span class="auto-text">Auto-move</span>
+      </label>
+    </div>
+  </header>
+
+  <!-- Start menu -->
+  <section id="menu" class="panel glass">
+    <h1>Geography<span>Game</span></h1>
+    <p class="sub">Name the country lit up on the globe.</p>
+
+    <div class="label">Difficulty</div>
+    <div class="segmented" id="difficulty">
+      <button data-d="easy">Easy</button>
+      <button data-d="medium" class="active">Medium</button>
+      <button data-d="hard">Hard</button>
+    </div>
+    <p class="hint" id="difficulty-hint"></p>
+
+    <div class="modes">
+      <button class="mode" data-mode="round">
+        <strong>Quick Round</strong>
+        <span>10 countries, final score</span>
+        <em id="best-round"></em>
+      </button>
+      <button class="mode" data-mode="endless">
+        <strong>Endless</strong>
+        <span>3 lives, keep your streak going</span>
+        <em id="best-endless"></em>
+      </button>
+    </div>
+    <p class="hint small" id="seen-count"></p>
+  </section>
+
+  <!-- Question -->
+  <section id="question" class="panel glass hidden">
+    <div class="q-title">Which country is this?</div>
+    <div id="choices"></div>
+    <div id="reveal" class="hidden">
+      <img id="r-flag" alt="">
+      <div class="r-text">
+        <div id="r-name"></div>
+        <div id="r-capital"></div>
+        <div id="r-fact"></div>
+      </div>
+    </div>
+    <div id="next-row" class="hidden">
+      <div id="auto-bar"><div></div></div>
+      <span id="paused-note" class="hidden">Paused while you look around</span>
+      <button id="btn-next" class="primary">Next <kbd>Space</kbd></button>
+    </div>
+  </section>
+
+  <!-- Game over -->
+  <section id="over" class="panel glass hidden">
+    <h2 id="over-title"></h2>
+    <div id="over-score"></div>
+    <div id="over-best"></div>
+    <div class="over-buttons">
+      <button id="btn-again" class="primary">Play again</button>
+      <button id="btn-over-menu">Menu</button>
+    </div>
+  </section>
+
+  <div id="loading">Loading the globe…</div>
+  <div id="hover-name" class="hidden"></div>
+
+  <script src="assets/lib/globe.gl.min.js"></script>
+  <script src="assets/data/facts.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

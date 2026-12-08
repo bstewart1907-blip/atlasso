@@ -1,0 +1,16 @@
+# Geography Game
+
+A satellite-globe quiz: the globe spins to a random country, lights up its border in cyan, and you pick its name from 4 close choices.
+
+**Play:** double-click `Play Geography Game.bat` (needs Python). It opens http://localhost:8765. Close the black window to stop.
+
+- Modes: Quick Round (10 countries) and Endless (3 lives). Difficulty: Easy / Medium / Hard.
+- 197 countries (193 UN + Vatican, Palestine, Taiwan, Kosovo), no repeats until all have been shown.
+- Keys: 1-4 answer, Space/Enter next, Esc menu. Auto-move waits 4 seconds; touching the globe pauses it.
+- After answering, hover over countries to see their names.
+
+## Files
+- `index.html`, `style.css`, `game.js`: the game.
+- `assets/data/facts.js`: name, capital and fun fact per country (edit here).
+- `assets/data/meta.json`: camera spots, sizes, neighbors. Rebuild with `python tools/build_data.py`.
+- `assets/lib/globe.gl.min.js` (globe.gl 2.46.2, MIT), `assets/img/` (NASA Blue Marble via three-globe examples), `assets/data/ne_50m.geojson` (Natural Earth, public domain), `assets/flags/` (flag-icons 7.2.3, MIT).
