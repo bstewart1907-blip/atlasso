@@ -228,6 +228,7 @@
     globe.renderer().setPixelRatio(pixelRatio());
     globe.width(window.innerWidth).height(window.innerHeight);
     setTileDetail();
+    setTimeout(updateNudges);   // after the page's code has fully loaded
   }
   window.addEventListener('resize', fitSize);
   fitSize();
@@ -285,8 +286,31 @@
     for (const o of polyLayer.children) {
       const d = o.__data && o.__data.data;
       if (d && d.properties) o.visible = kindOf(d.properties.code) !== 'hidden';
+      o.traverse((k) => {
+        if (!k.material) return;
+        [].concat(k.material).forEach(overGround);
+        k.renderOrder = 3;   // on top of the white borders, so the cyan outline shows
+      });
     }
   })();
+  // The highlight is a flat sheet just above the ground. Its big flat triangles dip
+  // under the curved ground in the middle, which hid patches of it (e.g. Austria).
+  // So draw it on top of the ground, but skip any part that's around the back of
+  // the globe (past the horizon), so it never shows through the Earth.
+  const R2 = (() => { const p = globe.getCoords(0, 0, 0); return p.x * p.x + p.y * p.y + p.z * p.z; })();
+  function overGround(m) {
+    if (m.userData.overGround) return;
+    m.userData.overGround = true;
+    m.depthTest = false;
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = 'varying vec3 vGgWorld;\n' + sh.vertexShader.replace('#include <project_vertex>',
+        '#include <project_vertex>\n  vGgWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = 'varying vec3 vGgWorld;\n' + sh.fragmentShader.replace('void main() {',
+        `void main() {\n  if (dot(vGgWorld, cameraPosition) < ${R2.toFixed(1)}) discard;`);
+    };
+    m.customProgramCacheKey = () => 'gg-over-ground';
+    m.needsUpdate = true;
+  }
   // While you think: quietly build the wrong answers' outlines and the next
   // country's highlight, one at a time so no single frame gets heavy.
   let prebuildTimer = null;
@@ -350,6 +374,54 @@
   // ---------- Borders, batched ----------
   // Like a game engine, draw all ~1,500 border lines as ONE object (one draw call)
   // instead of one object per line.
+  // Shift a line by a few screen pixels (in the graphics card, so it's free)
+  const nudged = [];
+  function nudgeLine(mat, [px, py]) {
+    const off = { value: { x: 0, y: 0 } };
+    nudged.push({ off, px, py });
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.uNudge = off;
+      sh.vertexShader = 'uniform vec2 uNudge;\n' + sh.vertexShader.replace('#include <project_vertex>',
+        '#include <project_vertex>\n  gl_Position.xy += uNudge * gl_Position.w;');
+    };
+    mat.customProgramCacheKey = () => 'gg-nudge';
+    updateNudges();
+  }
+  function updateNudges() {
+    const c = globe.renderer().domElement;
+    for (const n of nudged) n.off.value = { x: (2 * n.px) / c.width, y: (2 * n.py) / c.height };
+  }
+
+  // Look up how bright the land is under each border point, using the built-in
+  // world photo, and set the line shades from it (see buildBorders).
+  function shadeBordersByLand(lls, coreColor, edgeColor) {
+    const img = new Image();
+    img.onload = () => {
+      const W = 1024, H = 512;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const cx = cv.getContext('2d', { willReadFrequently: true });
+      cx.drawImage(img, 0, 0, W, H);
+      const px = cx.getImageData(0, 0, W, H).data;
+      const core = coreColor.array, edge = edgeColor.array;
+      for (let i = 0; i < lls.length / 2; i++) {
+        const x = Math.min(W - 1, Math.max(0, Math.floor(((lls[2 * i] + 180) / 360) * W)));
+        const y = Math.min(H - 1, Math.max(0, Math.floor(((90 - lls[2 * i + 1]) / 180) * H)));
+        const k = (y * W + x) * 4;
+        const lum = (0.299 * px[k] + 0.587 * px[k + 1] + 0.114 * px[k + 2]) / 255;
+        // 0 = dark land (white line), 1 = bright land (dark line); smooth in between
+        const t = Math.min(1, Math.max(0, (lum - 0.25) / 0.1));
+        const s = t * t * (3 - 2 * t);
+        const c = 1 - s * 0.95;          // core: white -> near-black
+        const e = s;                     // edge: black -> white
+        core[3 * i] = core[3 * i + 1] = core[3 * i + 2] = c;
+        edge[3 * i] = edge[3 * i + 1] = edge[3 * i + 2] = e;
+      }
+      coreColor.needsUpdate = true;
+      edgeColor.needsUpdate = true;
+    };
+    img.src = 'assets/img/earth-blue-marble.jpg';
+  }
+
   function buildBorders(rings) {
     // Borrow the three.js classes globe.gl already uses (its built-in, hidden grid lines)
     const tryBuild = (triesLeft) => {
@@ -366,8 +438,8 @@
       }
       const Attr = sample.geometry.attributes.position.constructor;
       const Material = sample.material.constructor;
-      const pts = [];
-      const push = (lng, lat) => { const c = globe.getCoords(lat, lng, BORDER_ALT); pts.push(c.x, c.y, c.z); };
+      const pts = [], lls = [];
+      const push = (lng, lat) => { const c = globe.getCoords(lat, lng, BORDER_ALT); pts.push(c.x, c.y, c.z); lls.push(lng, lat); };
       for (const ring of rings) {
         for (let i = 0; i < ring.length - 1; i++) {
           const [x1, y1] = ring[i], [x2, y2] = ring[i + 1];
@@ -380,11 +452,32 @@
           }
         }
       }
-      const geom = new Geometry();
-      geom.setAttribute('position', new Attr(new Float32Array(pts), 3));
-      const mat = new Material({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false });
-      const borders = new Line(geom, mat);   // a LineSegments: each pair of points is one short line
-      globe.scene().add(borders);
+      // Map-style "cased" lines: a core line with a soft edge of the opposite shade.
+      // Each bit of border picks its shade from how bright the land under it is:
+      // white over dark forest and sea, dark over bright desert and snow (and the
+      // edge the other way round), so it always stands out.
+      // Web lines are only 1 pixel wide, so each is drawn a few times, nudged by a
+      // pixel or so in different directions, to make them thicker.
+      const position = new Attr(new Float32Array(pts), 3);
+      const n = pts.length / 3;
+      const coreColor = new Attr(new Float32Array(n * 3).fill(1), 3);
+      const edgeColor = new Attr(new Float32Array(n * 3), 3);
+      const coreGeom = new Geometry(), edgeGeom = new Geometry();
+      coreGeom.setAttribute('position', position); coreGeom.setAttribute('color', coreColor);
+      edgeGeom.setAttribute('position', position); edgeGeom.setAttribute('color', edgeColor);
+      shadeBordersByLand(lls, coreColor, edgeColor);
+      const layers = [
+        ...[[-1.4, 0], [1.4, 0], [0, -1.4], [0, 1.4]].map((o) => ({ geom: edgeGeom, opacity: 0.4, o, order: 1 })),
+        ...[[0, 0], [0.8, 0], [0, 0.8], [0.8, 0.8]].map((o) => ({ geom: coreGeom, opacity: 0.95, o, order: 2 })),
+      ];
+      for (const l of layers) {
+        const mat = new Material({ color: 0xffffff, vertexColors: true, transparent: true, opacity: l.opacity, depthWrite: false });
+        nudgeLine(mat, l.o);
+        const line = new Line(l.geom, mat);   // a LineSegments: each pair of points is one short line
+        line.renderOrder = l.order;
+        line.frustumCulled = false;
+        globe.scene().add(line);
+      }
     };
     tryBuild(120);
   }
