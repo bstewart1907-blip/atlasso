@@ -598,8 +598,16 @@
     $('best-endless').textContent = be !== null ? `Best: ${be} in a row` : '';
     const left = store.get('queue', []).length;
     const seen = left ? codes.length - left : 0;
-    $('seen-count').textContent = `${seen} of ${codes.length} countries seen this cycle`;
+    $('seen-text').textContent = seen
+      ? `${seen} of ${codes.length} countries seen. No repeats until you've seen them all.`
+      : `${codes.length} countries to see, no repeats until you've seen them all.`;
+    $('btn-reset').classList.toggle('hidden', !seen);
   }
+  // Forget which countries were seen and start a fresh shuffle
+  $('btn-reset').addEventListener('click', () => {
+    store.set('queue', []);
+    showMenu();
+  });
 
   document.querySelectorAll('#difficulty button').forEach((b) => b.addEventListener('click', () => {
     game.difficulty = b.dataset.d; store.set('difficulty', game.difficulty); updateMenu();

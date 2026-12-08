@@ -79,6 +79,8 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.3); }
 .label { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 8px; }
 .hint { color: var(--muted); font-size: 13px; min-height: 18px; margin: 8px 0 18px; }
 .hint.small { font-size: 12px; margin: 14px 0 0; }
+.link { border: 0; background: none; padding: 0; color: var(--cyan); font-size: 12px; text-decoration: underline; text-underline-offset: 2px; }
+.link:hover { filter: brightness(1.2); }
 
 .segmented {
   display: inline-flex; padding: 4px; border-radius: 12px;
