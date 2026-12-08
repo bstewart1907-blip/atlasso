@@ -79,7 +79,14 @@
   controls.minDistance = 100.4;
   globe.pointOfView({ lat: 20, lng: 10, altitude: 2.6 });
 
-  // Use the sharp online tiles if we can reach them
+  // Use the sharp online tiles if we can reach them.
+  // firstTiles finishes once the whole-globe photos are ready (or we give up / are offline).
+  let firstTilesDone;
+  const firstTiles = new Promise((r) => { firstTilesDone = r; setTimeout(r, 6000); });
+  const loadImg = (src) => new Promise((r) => {
+    const img = new Image(); img.crossOrigin = 'anonymous';
+    img.onload = img.onerror = () => r(img); img.src = src;
+  });
   (async () => {
     try {
       const ctl = new AbortController();
@@ -89,9 +96,14 @@
       globe.globeTileEngineUrl(TILE_URL).globeTileEngineMaxLevel(MAX_TILE_LEVEL);
       tilesOnline = true;
       $('credit').classList.remove('hidden');
+      // Whole globe at the menu's zoom level: 4 + 16 tiles
+      const first = [];
+      for (const z of [1, 2]) for (let x = 0; x < 2 ** z; x++) for (let y = 0; y < 2 ** z; y++) first.push(loadImg(TILE_URL(x, y, z)));
+      Promise.all(first).then(firstTilesDone);
       if (codes.length) preloadFor(peekTarget());
     } catch (e) {
       console.warn('Offline: using built-in satellite image', e);
+      firstTilesDone();
     }
   })();
 
@@ -178,6 +190,8 @@
     }
     globe.pathsData(lines);
     paintPolygons();
+    return firstTiles;
+  }).then(() => {
     $('loading').style.opacity = 0;
     setTimeout(() => $('loading').remove(), 700);
     showMenu();
@@ -303,23 +317,39 @@
     if (window.innerWidth < window.innerHeight) alt *= 1.5;   // portrait phones
     return Math.max(0.14, Math.min(2.3, alt));
   }
+  // Each flight gets a number; starting a new one (or leaving the game) cancels the old one
+  let flightId = 0;
+  const cancelFlight = () => { flightId++; flying = false; };
+  function arcDeg(lat1, lng1, lat2, lng2) {
+    const r = Math.PI / 180;
+    const c = Math.sin(lat1 * r) * Math.sin(lat2 * r) + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.cos((lng2 - lng1) * r);
+    return Math.acos(Math.max(-1, Math.min(1, c))) / r;
+  }
   function flyTo(c, done) {
+    const id = ++flightId;
+    const alive = () => id === flightId;
     flying = true;
     controls.autoRotate = false;
     const m = META[c];
     const cur = globe.pointOfView();
-    const high = Math.max(cur.altitude, 2.3);
+    const endAlt = altitudeFor(c);
+    const end = { lat: m.lat - endAlt * 7, lng: m.lng, altitude: endAlt };
+    // Short hops (e.g. Vietnam -> Laos) stay low and quick; long trips pull back to see the globe
+    const dist = arcDeg(cur.lat, cur.lng, end.lat, end.lng);
+    const high = Math.min(2.4, Math.max(cur.altitude, endAlt, dist / 28));
+    const pullMs = high > cur.altitude * 1.15 ? 650 : 0;
+    const spinMs = Math.round(500 + Math.min(1, dist / 120) * 1100);
+    const zoomMs = high > endAlt * 1.3 ? 1300 : 600;
+    const step = (ms, fn) => setTimeout(() => { if (alive()) fn(); }, ms);
     // 1) pull back, 2) spin over, 3) zoom in
-    globe.pointOfView({ lat: cur.lat, lng: cur.lng, altitude: high }, 700);
-    setTimeout(() => {
-      globe.pointOfView({ lat: m.lat * 0.6, lng: m.lng, altitude: high }, 1500);
-      setTimeout(() => {
-        // Tilt the view slightly so the country sits above the question card
-        const shift = altitudeFor(c) * 7;
-        globe.pointOfView({ lat: m.lat - shift, lng: m.lng, altitude: altitudeFor(c) }, 1400);
-        setTimeout(() => { flying = false; done && done(); }, 1450);
-      }, 1550);
-    }, 750);
+    if (pullMs) globe.pointOfView({ lat: cur.lat, lng: cur.lng, altitude: high }, pullMs);
+    step(pullMs, () => {
+      globe.pointOfView({ lat: (end.lat + cur.lat) / 2 * 0.3 + end.lat * 0.7, lng: end.lng, altitude: high }, spinMs);
+      step(spinMs + 30, () => {
+        globe.pointOfView(end, zoomMs);
+        step(zoomMs + 50, () => { flying = false; done && done(); });
+      });
+    });
   }
 
   function setMarker(c) {
@@ -332,6 +362,7 @@
   // ---------- Screens ----------
   function showMenu() {
     clearAuto();
+    cancelFlight();
     game.mode = null; game.target = null; game.answered = false;
     paintPolygons(); setMarker(null);
     $('menu').classList.remove('hidden');
@@ -464,6 +495,7 @@
 
   function gameOver() {
     clearAuto();
+    cancelFlight();
     $('question').classList.add('hidden');
     const key = bestKey(game.mode);
     const prev = store.get(key, null);
@@ -471,8 +503,9 @@
     if (isBest) store.set(key, game.score);
     $('over-title').textContent = game.mode === 'round' ? 'Round complete' : 'Out of lives';
     $('over-score').textContent = game.mode === 'round' ? `${game.score}/${ROUND_LENGTH}` : `${game.score}`;
+    const unit = game.mode === 'round' ? '/' + ROUND_LENGTH : '';
     $('over-best').textContent = isBest && game.score > 0 ? 'New best score!'
-      : `Best: ${prev}${game.mode === 'round' ? '/' + ROUND_LENGTH : ''}`;
+      : prev === null || prev === 0 ? 'Play again to set a best score' : `Best: ${prev}${unit}`;
     $('over').classList.remove('hidden');
     controls.autoRotate = true;
     globe.pointOfView({ altitude: 2.4 }, 1500);

@@ -2,7 +2,7 @@
 
 A satellite-globe quiz: the globe spins to a random country, lights up its border in cyan, and you pick its name from 4 close choices.
 
-**Play:** double-click `Play Geography Game.bat` (needs Python). It opens http://localhost:8765. Close the black window to stop.
+**Play:** double-click `Play Geography Game.bat` (needs Python). It runs `tools/serve.py` (a local server that always sends fresh files) and opens http://localhost:8765. Close the black window to stop.
 
 - Modes: Quick Round (10 countries) and Endless (3 lives). Difficulty: Easy / Medium / Hard.
 - 197 countries (193 UN + Vatican, Palestine, Taiwan, Kosovo), no repeats until all have been shown.
