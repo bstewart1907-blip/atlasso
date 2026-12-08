@@ -56,6 +56,7 @@
   const TILE_URL = (x, y, l) =>
     `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${l}/${y}/${x}`;
   const MAX_TILE_LEVEL = 16;
+  const TILE_SHARPNESS = 16;   // globe.gl's default is 8; double = one level more photo detail
   let tilesOnline = false;
   // Borders are lifted just ~130 m. Exactly 0 would make them flicker as they
   // fight the photo for which is drawn on top.
@@ -128,6 +129,9 @@
     let engine = null;
     globe.scene().traverse((o) => { if (!engine && Array.isArray(o.thresholds) && 'tileUrl' in o) engine = o; });
     if (!engine) return;
+    // The globe normally picks photos one step too coarse for sharp screens
+    // (they get stretched and look soft). Ask for one step more detail.
+    engine.thresholds = engine.thresholds.map((t) => t * (TILE_SHARPNESS / 8));
     const url = engine.tileUrl, start = engine.level;
     try {
       engine.tileUrl = null;
@@ -385,7 +389,7 @@
   // country, and downloads them ahead of time so the zoom-in is instant.
   let preloaded = [];          // keep images alive so the browser keeps them ready
   let preloadedFor = null;
-  const levelFor = (alt) => Math.max(1, Math.min(MAX_TILE_LEVEL, Math.ceil(Math.log2(8 / alt))));
+  const levelFor = (alt) => Math.max(1, Math.min(MAX_TILE_LEVEL, Math.ceil(Math.log2(TILE_SHARPNESS / alt))));
   function tileXY(lat, lng, z) {
     const n = 2 ** z;
     lat = Math.max(-85, Math.min(85, lat));
@@ -416,7 +420,7 @@
     const wanted = new Set();
     // Every zoom level the camera passes through on the way down
     for (let z = levelFor(2.3); z <= levelFor(finalAlt); z++) {
-      const alt = Math.max(finalAlt, 8 / 2 ** z);
+      const alt = Math.max(finalAlt, TILE_SHARPNESS / 2 ** z);
       tilesForView(m.lat - finalAlt * 7, m.lng, alt, wanted);
     }
     // One level sharper than needed, for when you zoom in a little yourself
@@ -493,9 +497,10 @@
     if (isTinyIsland(c)) return Math.max(0.35, Math.min(groupOf(c).span * 0.032 + 0.3, 2)) * portrait;
     // Tiny countries on land (Vatican, Monaco, Andorra...): zoom right in
     if (m.span < 1) return Math.max(0.025, m.span / 4) * portrait;
-    let alt = 0.2 + m.span * 0.033;
+    // Fill a good part of the screen but keep the neighbors in view for context
+    let alt = 0.07 + m.span * 0.037;
     if (window.innerWidth < window.innerHeight) alt *= 1.5;   // portrait phones
-    return Math.max(0.14, Math.min(2.3, alt));
+    return Math.max(0.1, Math.min(2.3, alt));
   }
   // Each flight gets a number; starting a new one (or leaving the game) cancels the old one
   let flightId = 0;
@@ -537,6 +542,29 @@
   // Redrawn each frame from where the islands land on screen, so it follows drags and zooms.
   const markerEl = $('marker');
   let markerPts = null;
+  // After a wrong answer, ease the camera so both the right country and your
+  // pick are in view above the answer card (it grows when the fact appears).
+  function showBoth(a, b) {
+    if (flying) return;
+    const A = centerOf(a), B = centerOf(b);
+    const sa = META[a].span / 2, sb = META[b].span / 2;
+    const bl = B.lng + 360 * Math.round((A.lng - B.lng) / 360);   // same side of the date line
+    const s = Math.min(A.lat - sa, B.lat - sb), n = Math.max(A.lat + sa, B.lat + sb);
+    const w = Math.min(A.lng - sa, bl - sb), e = Math.max(A.lng + sa, bl + sb);
+    const lat = (s + n) / 2, lng = ((w + e) / 2 + 540) % 360 - 180;
+    const span = Math.max(n - s, (e - w) * Math.cos(lat * Math.PI / 180));
+    const cur = globe.pointOfView();
+    const portrait = window.innerWidth < window.innerHeight ? 1.5 : 1;
+    const alt = Math.min(2.3, Math.max(cur.altitude, (0.1 + span * 0.032) * portrait));
+    // Degrees per screen pixel right now, scaled to the new height
+    const p0 = globe.getScreenCoords(cur.lat, cur.lng, 0), p1 = globe.getScreenCoords(cur.lat + 1, cur.lng, 0);
+    const degPerPx = (1 / Math.max(1, Math.abs(p0.y - p1.y))) * (alt / cur.altitude);
+    // Put the pair in the middle of the space above the card
+    const cardTop = $('question').getBoundingClientRect().top;
+    const shiftPx = window.innerHeight / 2 - cardTop / 2;
+    globe.pointOfView({ lat: lat - shiftPx * degPerPx, lng, altitude: alt }, 900);
+  }
+
   function setMarker(c) {
     const m = c && META[c];
     markerPts = null;
@@ -701,6 +729,7 @@
     $('r-fact').textContent = fact;
     $('reveal').classList.remove('hidden');
     $('next-row').classList.remove('hidden');
+    if (!right) showBoth(game.target, c);
 
     const finished = (game.mode === 'round' && game.asked >= ROUND_LENGTH) ||
       (game.mode === 'endless' && game.lives <= 0);
@@ -781,7 +810,7 @@
 
   // ---------- Buttons & keys ----------
   $('btn-next').addEventListener('click', goNext);
-  if (window.__gg) Object.assign(window.__gg, { game, flyTo, setMarker, paintPolygons, buildShapes, altitudeFor, groupOf });
+  if (window.__gg) Object.assign(window.__gg, { game, showBoth, flyTo, setMarker, paintPolygons, buildShapes, altitudeFor, groupOf });
   $('btn-menu').addEventListener('click', showMenu);
   $('btn-over-menu').addEventListener('click', showMenu);
   $('btn-again').addEventListener('click', () => startGame(game.mode));
