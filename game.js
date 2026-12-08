@@ -1,4 +1,4 @@
-// Geography Game: name the country lit up on the satellite globe.
+// Atlasso (rope the world): name or find countries on the satellite globe.
 (() => {
   const AUTO_DELAY = 2500;          // ms before auto-move goes to the next country
   const ROUND_LENGTH = 10;
@@ -741,7 +741,7 @@
     setTimeout(() => $('loading').remove(), 700);
     showMenu();
   }).catch((err) => {
-    $('loading').textContent = 'Could not load the map. Start the game with "Play Geography Game.bat".';
+    $('loading').textContent = 'Could not load the map. Start the game with "Play Atlasso.bat".';
     console.error(err);
   });
 

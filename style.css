@@ -74,7 +74,8 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.3); }
 #menu h1 {
   margin: 0; font-size: 38px; font-weight: 800; letter-spacing: -1px;
 }
-#menu h1 span { color: var(--cyan); margin-left: 8px; }
+#menu h1 span { color: var(--cyan); }
+#menu .tagline { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 3px; color: var(--cyan); opacity: 0.8; margin-top: 2px; }
 .sub { color: var(--muted); margin: 6px 0 22px; }
 .label { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 8px; }
 .hint { color: var(--muted); font-size: 13px; min-height: 18px; margin: 8px 0 18px; }

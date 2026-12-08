@@ -20,5 +20,5 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
 
 handler = functools.partial(NoCacheHandler, directory=ROOT)
 with http.server.ThreadingHTTPServer(("127.0.0.1", PORT), handler) as httpd:
-    print(f"Geography Game running at http://localhost:{PORT}  (close this window to stop)")
+    print(f"Atlasso running at http://localhost:{PORT}  (close this window to stop)")
     httpd.serve_forever()
