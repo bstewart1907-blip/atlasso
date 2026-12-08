@@ -538,6 +538,115 @@
     tryBuild(120);
   }
 
+  // ---------- Pole caps ----------
+  // The satellite photos (like all web maps) stop at about 85° north and south.
+  // Past that the globe stretched the last row of pixels into a pinwheel smear.
+  // So each pole gets a cap painted with the NASA world photo (which does cover
+  // the poles), fading out at its edge so it blends into the satellite photos.
+  const CAP_FROM = 82, FADE_TO = 84.6;   // cap starts at 82°, fully solid from 84.6°
+  function buildPoleCaps(tries = 0) {
+    const gmat = globe.globeMaterial();
+    let gmesh = null;
+    globe.scene().traverse((o) => { if (!gmesh && o.material === gmat) gmesh = o; });
+    if (!gmesh || !gmat.map || !gmat.map.image) {
+      if (tries < 600) requestAnimationFrame(() => buildPoleCaps(tries + 1));
+      return;
+    }
+    let Geometry = gmesh.geometry.constructor;
+    while (!Object.prototype.hasOwnProperty.call(Geometry.prototype, 'setAttribute')) {
+      Geometry = Object.getPrototypeOf(Geometry.prototype).constructor;
+    }
+    const Attr = gmesh.geometry.attributes.position.constructor;
+    for (const sign of [1, -1]) {
+      const pos = [], uv = [], nrm = [], fade = [], idx = [];
+      const rows = 24, cols = 180;
+      for (let i = 0; i <= rows; i++) {
+        const lat = sign * (CAP_FROM + ((90 - CAP_FROM) * i) / rows);
+        for (let j = 0; j <= cols; j++) {
+          const lng = -180 + (360 * j) / cols;
+          const c = globe.getCoords(lat, lng, BORDER_ALT * 1.5);
+          const len = Math.hypot(c.x, c.y, c.z);
+          pos.push(c.x, c.y, c.z);
+          nrm.push(c.x / len, c.y / len, c.z / len);
+          uv.push((lng + 180) / 360, (lat + 90) / 180);
+          const t = Math.min(1, Math.max(0, (Math.abs(lat) - CAP_FROM) / (FADE_TO - CAP_FROM)));
+          fade.push(t * t * (3 - 2 * t));
+        }
+      }
+      for (let i = 0; i < rows; i++) {
+        for (let j = 0; j < cols; j++) {
+          const a = i * (cols + 1) + j, b = a + cols + 1;
+          // wind the triangles to face outward at both poles
+          if (sign > 0) idx.push(a, a + 1, b, b, a + 1, b + 1);
+          else idx.push(a, b, a + 1, b, b + 1, a + 1);
+        }
+      }
+      const geom = new Geometry();
+      geom.setAttribute('position', new Attr(new Float32Array(pos), 3));
+      geom.setAttribute('normal', new Attr(new Float32Array(nrm), 3));
+      geom.setAttribute('uv', new Attr(new Float32Array(uv), 2));
+      geom.setAttribute('ggFade', new Attr(new Float32Array(fade), 1));
+      geom.setIndex(idx);
+      // A fresh material with the same photo (copying the globe's own one crashes)
+      const mat = new gmat.constructor({
+        map: gmat.map, bumpMap: gmat.bumpMap, bumpScale: gmat.bumpScale,
+        shininess: gmat.shininess, transparent: true, depthWrite: false,
+      });
+      mat.onBeforeCompile = (sh) => {
+        sh.vertexShader = 'attribute float ggFade;\nvarying float vGgFade;\n' +
+          sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vGgFade = ggFade;');
+        sh.fragmentShader = 'varying float vGgFade;\n' +
+          sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.a *= vGgFade;');
+      };
+      mat.customProgramCacheKey = () => 'gg-pole-cap';
+      matchCapColor(sign, mat);
+      const cap = new gmesh.constructor(geom, mat);
+      cap.renderOrder = 0.5;   // over the photos, under the borders and highlights
+      globe.scene().add(cap);
+    }
+  }
+  buildPoleCaps();
+  // NASA's photo paints the polar sea much darker than the satellite photos.
+  // Measure both photos' average color in a ring just outside the gap (83°-84.5°)
+  // and tint the cap so the two match.
+  async function matchCapColor(sign, mat) {
+    try {
+      const avg = (img, sx, sy, sw, sh) => {
+        const cv = document.createElement('canvas'); cv.width = 256; cv.height = 8;
+        const cx = cv.getContext('2d', { willReadFrequently: true });
+        cx.drawImage(img, sx, sy, sw, sh, 0, 0, 256, 8);
+        // Average only the brighter half of the pixels, so dark rocks and
+        // mountains in one photo's ring don't throw the match off
+        const d = cx.getImageData(0, 0, 256, 8).data, px = [];
+        for (let i = 0; i < d.length; i += 4) px.push([d[i], d[i + 1], d[i + 2]]);
+        px.sort((p, q) => (p[0] + p[1] + p[2]) - (q[0] + q[1] + q[2]));
+        const top = px.slice(px.length >> 1), sum = [0, 0, 0];
+        for (const p of top) for (let k = 0; k < 3; k++) sum[k] += p[k];
+        return sum.map((v) => v / top.length / 255);
+      };
+      const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+      // Satellite photos: the 4 top (or bottom) tiles at zoom 2 cover the whole ring
+      const mercY = (lat) => (1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2 * 1024;
+      const y0 = mercY(84.5 * sign), y1 = mercY(83 * sign);
+      const ty = Math.floor(Math.min(y0, y1) / 256);
+      const tiles = await Promise.all([0, 1, 2, 3].map((x) => loadImg(TILE_URL(x, ty, 2))));
+      const sat = [0, 0, 0];
+      for (const t of tiles) {
+        const a = avg(t, 0, Math.min(y0, y1) - ty * 256, 256, Math.abs(y1 - y0));
+        for (let k = 0; k < 3; k++) sat[k] += a[k] / 4;
+      }
+      // NASA photo: plain lat/long rows
+      const img = mat.map.image, H = img.height;
+      const r0 = ((90 - 84.5 * sign) / 180) * H, r1 = ((90 - 83 * sign) / 180) * H;
+      const nasa = avg(img, 0, Math.min(r0, r1), img.width, Math.abs(r1 - r0));
+      const gain = sat.map((v, k) => Math.min(8, Math.max(0.3, lin(v) / Math.max(0.002, lin(nasa[k])))));
+      // Antarctica's ice in the satellite photos is a touch greyer and bluer than
+      // the ring measurement suggests (tuned by eye)
+      const tweak = sign < 0 ? [0.9, 0.93, 0.98] : [1, 1, 1];
+      mat.color.setRGB(gain[0] * tweak[0], gain[1] * tweak[1], gain[2] * tweak[2]);
+    } catch (e) { /* offline or blocked: keep the plain photo */ }
+  }
+
   // Borders are thin from far away and get bolder as you zoom in
   const borderLayers = [];
   let borderZoom = -1;
