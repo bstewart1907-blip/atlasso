@@ -1,6 +1,6 @@
 // Geography Game: name the country lit up on the satellite globe.
 (() => {
-  const AUTO_DELAY = 4000;          // ms before auto-move goes to the next country
+  const AUTO_DELAY = 2500;          // ms before auto-move goes to the next country
   const ROUND_LENGTH = 10;
   const START_LIVES = 3;
   const CYAN = '#22e6ff';
@@ -19,6 +19,7 @@
 
   const game = {
     mode: null, difficulty: store.get('difficulty', 'medium'),
+    style: store.get('style', 'name'),   // 'name': pick the name, 'find': click it on the globe
     target: null, choices: [], answered: false, picked: null,
     score: 0, asked: 0, lives: START_LIVES, streak: 0,
   };
@@ -266,7 +267,8 @@
     }
     return polyObjs.get(code);
   }
-  const kindOf = (code) => code === game.target ? 'target'
+  // (In Find it, the country stays hidden until you've clicked, of course)
+  const kindOf = (code) => code === game.target ? (game.style === 'find' && !game.answered && game.mode ? 'hidden' : 'target')
     : (game.answered && code === game.picked) ? 'picked' : 'hidden';
   const CAP = { target: 'rgba(34,230,255,0.2)', picked: 'rgba(248,113,113,0.2)', hidden: 'rgba(0,0,0,0)' };
   const STROKE = { target: CYAN, picked: '#f87171', hidden: 'rgba(0,0,0,0)' };
@@ -770,17 +772,18 @@
     const c = Math.sin(lat1 * r) * Math.sin(lat2 * r) + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.cos((lng2 - lng1) * r);
     return Math.acos(Math.max(-1, Math.min(1, c))) / r;
   }
-  function flyTo(c, done) {
+  // view (optional): fly to this {lat, lng, altitude} instead of right onto the country
+  function flyTo(c, done, view) {
     const id = ++flightId;
     const alive = () => id === flightId;
     flying = true;
     lightTiles = true;
     setTileDetail();
     controls.autoRotate = false;
-    const m = centerOf(c);
+    const m = view || centerOf(c);
     const cur = globe.pointOfView();
-    const endAlt = altitudeFor(c);
-    const end = { lat: m.lat - endAlt * 7, lng: m.lng, altitude: endAlt };
+    const endAlt = view ? view.altitude : altitudeFor(c);
+    const end = { lat: view ? m.lat : m.lat - endAlt * 7, lng: m.lng, altitude: endAlt };
     // Short hops (e.g. Vietnam -> Laos) stay low and quick; long trips pull back to see the globe
     const dist = arcDeg(cur.lat, cur.lng, end.lat, end.lng);
     const high = Math.min(2.4, Math.max(cur.altitude, endAlt, dist / 28));
@@ -868,6 +871,7 @@
     buildShapes([peekTarget()]);   // first country's highlight is ready before you press play
     $('menu').classList.remove('hidden');
     peekAt = -1;
+    document.body.classList.remove('finding');
     ['hud', 'question', 'over', 'peek'].forEach((id) => $(id).classList.add('hidden'));
     controls.autoRotate = true;
     globe.pointOfView({ altitude: 2.6 }, 1200);
@@ -876,15 +880,26 @@
   }
 
   const DIFF_HINTS = {
-    easy: 'Wrong answers come from the same continent, but not right next door.',
-    medium: 'A mix of neighbors and look-alikes from the same region.',
-    hard: 'Wrong answers are the closest neighbors. Good luck.',
+    name: {
+      easy: 'Wrong answers come from the same continent, but not right next door.',
+      medium: 'A mix of neighbors and look-alikes from the same region.',
+      hard: 'Wrong answers are the closest neighbors. Good luck.',
+    },
+    find: {
+      easy: 'Starts zoomed in near the country.',
+      medium: 'Starts over the right part of the world.',
+      hard: 'The whole globe, no hints. Good luck.',
+    },
   };
-  function bestKey(mode) { return `best.${mode}.${game.difficulty}`; }
+  const MENU_SUB = { name: 'Name the country lit up on the globe.', find: 'Find the country on the globe.' };
+  function bestKey(mode) { return `best.${game.style === 'find' ? 'find.' : ''}${mode}.${game.difficulty}`; }
   function updateMenu() {
+    document.querySelectorAll('#style button').forEach((b) =>
+      b.classList.toggle('active', b.dataset.s === game.style));
+    $('menu-sub').textContent = MENU_SUB[game.style];
     document.querySelectorAll('#difficulty button').forEach((b) =>
       b.classList.toggle('active', b.dataset.d === game.difficulty));
-    $('difficulty-hint').textContent = DIFF_HINTS[game.difficulty];
+    $('difficulty-hint').textContent = DIFF_HINTS[game.style][game.difficulty];
     const br = store.get(bestKey('round'), null), be = store.get(bestKey('endless'), null);
     $('best-round').textContent = br !== null ? `Best: ${br}/${ROUND_LENGTH}` : '';
     $('best-endless').textContent = be !== null ? `Best: ${be} in a row` : '';
@@ -901,6 +916,9 @@
     showMenu();
   });
 
+  document.querySelectorAll('#style button').forEach((b) => b.addEventListener('click', () => {
+    game.style = b.dataset.s; store.set('style', game.style); updateMenu();
+  }));
   document.querySelectorAll('#difficulty button').forEach((b) => b.addEventListener('click', () => {
     game.difficulty = b.dataset.d; store.set('difficulty', game.difficulty); updateMenu();
   }));
@@ -913,7 +931,8 @@
     $('peek').classList.add('hidden');
     peekAt = -1;
     $('hud').classList.remove('hidden');
-    $('hud-mode').textContent = (mode === 'round' ? 'Quick Round' : 'Endless') +
+    document.body.classList.toggle('finding', game.style === 'find');
+    $('hud-mode').textContent = (game.style === 'find' ? 'Find it · ' : '') + (mode === 'round' ? 'Quick Round' : 'Endless') +
       ' · ' + game.difficulty[0].toUpperCase() + game.difficulty.slice(1);
     nextQuestion();
   }
@@ -934,7 +953,8 @@
     preloadedFor = null;
     game.answered = false; game.picked = null;
     game.asked++;
-    game.choices = shuffle([game.target, ...pickDecoys(game.target, game.difficulty)]);
+    const finding = game.style === 'find';
+    game.choices = finding ? [] : shuffle([game.target, ...pickDecoys(game.target, game.difficulty)]);
     updateHud();
 
     $('question').classList.add('hidden');
@@ -943,17 +963,26 @@
     paintPolygons();
     setMarker(null);
     flyTo(game.target, () => {
-      setMarker(game.target);
+      if (!finding) setMarker(game.target);
       renderChoices();
       // While you think about this one, quietly load the next country's photos
       // and build the wrong answers' outlines plus the next country's highlight
       setTimeout(() => preloadFor(peekTarget()), 1500);
       prebuildAhead([...game.choices.filter((c) => c !== game.target), peekTarget()]);
       $('question').classList.remove('hidden');
-    });
+    }, (game.startView = finding ? findView(game.target) : null));
   }
 
   function renderChoices() {
+    const finding = game.style === 'find';
+    $('choices').classList.toggle('hidden', finding);
+    $('find-prompt').classList.toggle('hidden', !finding);
+    $('q-title').textContent = finding ? 'Find this country' : 'Which country is this?';
+    if (finding) {
+      $('f-flag').src = `assets/flags/${META[game.target].iso2}.svg`;
+      $('f-name').textContent = name(game.target);
+      setFindNote('Click it on the globe. Drag to spin, scroll to zoom.');
+    }
     const box = $('choices');
     box.innerHTML = '';
     game.choices.forEach((c, i) => {
@@ -992,10 +1021,18 @@
     tag.className = 'tag ' + (right ? 'ok' : 'no');
     tag.textContent = right ? 'Correct' : 'Not quite';
     $('r-name').append(tag);
-    $('r-capital').textContent = 'Capital: ' + capital;
+    $('r-capital').textContent = (game.style === 'find' && !right ? `You clicked ${name(c)} · ` : '') + 'Capital: ' + capital;
     $('r-fact').textContent = fact;
     $('reveal').classList.remove('hidden');
     $('next-row').classList.remove('hidden');
+    if (game.style === 'find') {
+      $('find-prompt').classList.add('hidden');
+      setMarker(game.target);
+      if (right) {   // glide in to show it off
+        const m = centerOf(game.target), alt = altitudeFor(game.target);
+        globe.pointOfView({ lat: m.lat - alt * 7, lng: m.lng, altitude: alt }, 1000);
+      }
+    }
     if (!right) showBoth(game.target, c);
 
     const finished = (game.mode === 'round' && game.asked >= ROUND_LENGTH) ||
@@ -1029,8 +1066,84 @@
     globe.pointOfView({ altitude: 2.4 }, 1500);
   }
 
+  // ---------- Find it ----------
+  // Where the camera starts: Easy over the country and its neighbors, Medium
+  // over its part of the world (e.g. South America), Hard the whole globe.
+  // The view is placed around the group, not the country, so it isn't dead center.
+  function findView(c) {
+    const m = META[c];
+    const portrait = window.innerWidth < window.innerHeight ? 1.4 : 1;
+    if (game.difficulty === 'hard') {
+      const cur = globe.pointOfView();
+      return { lat: cur.lat, lng: cur.lng, altitude: 2.4 };
+    }
+    let group;
+    if (game.difficulty === 'easy') {
+      // its neighbors, or for islands the closest few countries
+      const near = codes.filter((x) => x !== c).sort((a, b) => distDeg(c, a) - distDeg(c, b));
+      group = [c, ...(m.neighbors.length >= 2 ? m.neighbors.filter((x) => META[x]) : near.slice(0, 3))];
+    } else {
+      group = codes.filter((x) => META[x].subregion === m.subregion);
+    }
+    const unwrap = (x) => x + 360 * Math.round((m.lng - x) / 360);   // keep groups across the date line together
+    let [w, s, e, n] = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const x of group) {
+      const g = META[x], h = Math.min(g.span, 40) / 2, lng = unwrap(g.lng);
+      w = Math.min(w, lng - h); e = Math.max(e, lng + h); s = Math.min(s, g.lat - h); n = Math.max(n, g.lat + h);
+    }
+    const lat = (s + n) / 2;
+    const span = Math.max(n - s, (e - w) * Math.cos(lat * Math.PI / 180));
+    const altitude = Math.max(0.45, Math.min(2.4, (0.15 + span * 0.03) * portrait));
+    // (a bit south, so the card at the bottom doesn't cover the group)
+    return { lat: lat - altitude * 3, lng: ((w + e) / 2 + 540) % 360 - 180, altitude };
+  }
+  function setFindNote(text, warn) {
+    const el = $('f-note');
+    el.textContent = text;
+    el.classList.remove('warn');
+    if (warn) { void el.offsetWidth; el.classList.add('warn'); }   // restart the little shake
+  }
+  // Tiny countries are hard to hit exactly, so a click close to them on screen counts
+  function nearOnScreen(c, x, y, pad) {
+    const g = groupOf(c), m = META[c];
+    const pts = g ? g.boxes.flatMap(([w, s, e, n]) => [[s, w], [s, e], [n, w], [n, e]])
+      : [[m.lat - m.span / 2, m.lng - m.span / 2], [m.lat + m.span / 2, m.lng + m.span / 2]];
+    const rect = globe.renderer().domElement.getBoundingClientRect();
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [lat, lng] of pts) {
+      const q = globe.getScreenCoords(lat, lng, 0);
+      x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y);
+    }
+    const px = x - rect.left, py = y - rect.top;
+    return px > x0 - pad && px < x1 + pad && py > y0 - pad && py < y1 + pad;
+  }
+  function findClick(x, y) {
+    if (game.style !== 'find' || !game.mode || game.answered || flying || !game.target ||
+      $('question').classList.contains('hidden')) return;
+    const at = screenToLatLng(x, y);
+    if (!at) return;
+    const t = game.target, m = META[t];
+    const f = countryAt(at.lat, at.lng);
+    const code = f && partToCode[f.properties.ADM0_A3];
+    if (code === t) return answer(t);
+    if ((groupOf(t) || m.span < 1.5) && nearOnScreen(t, x, y, 28)) return answer(t);
+    if (!f) return setFindNote("That's water. Try again.", true);
+    if (!code) return setFindNote(`That's ${f.properties.ADMIN}, which isn't in the game. Try again.`, true);
+    answer(code);
+  }
+  // A click, not a drag: the pointer barely moved
+  let downAt = null;
+  $('globe').addEventListener('pointerdown', (e) => { downAt = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  $('globe').addEventListener('pointerup', (e) => {
+    if (!downAt) return;
+    const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y);
+    if (moved < 6 && performance.now() - downAt.t < 600) findClick(e.clientX, e.clientY);
+    downAt = null;
+  });
+
   // ---------- Results ----------
   // Every country from the game, missed ones first. Click one to fly there.
+  const saidWord = () => (game.style === 'find' ? 'You clicked' : 'You said');
   const flagSrc = (c) => `assets/flags/${META[c].iso2}.svg`;
   function showResults() {
     const h = game.history || [];
@@ -1041,7 +1154,7 @@
         const { target, picked, right } = h[i];
         const b = document.createElement('button');
         b.className = 'res-row';
-        b.innerHTML = `<img alt=""><div><div class="res-name"></div>${right ? '' : '<div class="res-said">You said <b></b></div>'}</div><span class="res-go">›</span>`;
+        b.innerHTML = `<img alt=""><div><div class="res-name"></div>${right ? '' : `<div class="res-said">${saidWord()} <b></b></div>`}</div><span class="res-go">›</span>`;
         b.querySelector('img').src = flagSrc(target);
         b.querySelector('.res-name').textContent = name(target);
         if (!right) b.querySelector('.res-said b').textContent = name(picked);
@@ -1083,7 +1196,7 @@
     const said = $('p-said');
     said.className = e.right ? 'ok' : '';
     if (e.right) said.textContent = 'You got this one';
-    else { said.innerHTML = 'You said <b></b>'; said.querySelector('b').textContent = name(e.picked); }
+    else { said.innerHTML = `${saidWord()} <b></b>`; said.querySelector('b').textContent = name(e.picked); }
     $('p-capital').textContent = 'Capital: ' + capital;
     $('p-fact').textContent = fact;
     const order = peekOrder(), k = order.indexOf(i);
@@ -1161,12 +1274,17 @@
 
   // ---------- Buttons & keys ----------
   $('btn-next').addEventListener('click', goNext);
-  if (window.__gg) Object.assign(window.__gg, { game, photoQueue, disposeQueue, showBoth, flyTo, setMarker, paintPolygons, buildShapes, altitudeFor, groupOf });
+  if (window.__gg) Object.assign(window.__gg, { meta: () => META, game, photoQueue, disposeQueue, showBoth, flyTo, setMarker, paintPolygons, buildShapes, altitudeFor, groupOf });
   $('btn-menu').addEventListener('click', showMenu);
   $('btn-over-menu').addEventListener('click', showMenu);
   $('btn-again').addEventListener('click', () => startGame(game.mode));
   $('btn-recenter').addEventListener('click', () => {
     if (!game.target || flying) return;
+    // Find it: before you answer, go back to where the question started (no peeking)
+    if (game.style === 'find' && !game.answered && game.mode && game.startView) {
+      globe.pointOfView(game.startView, 1000);
+      return;
+    }
     const m = centerOf(game.target);
     globe.pointOfView({ lat: m.lat - altitudeFor(game.target) * 7, lng: m.lng, altitude: altitudeFor(game.target) }, 1000);
   });
@@ -1179,7 +1297,7 @@
       else if (e.key === 'ArrowRight') stepPeek(1);
       return;
     }
-    if (!game.answered && !flying && /^[1-4]$/.test(e.key) && !$('question').classList.contains('hidden')) {
+    if (!game.answered && !flying && game.choices.length && /^[1-4]$/.test(e.key) && !$('question').classList.contains('hidden')) {
       answer(game.choices[+e.key - 1]);
     } else if (game.answered && (e.key === ' ' || e.key === 'Enter')) {
       e.preventDefault();

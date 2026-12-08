@@ -130,6 +130,16 @@ kbd {
   background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.15); color: var(--muted);
 }
 
+/* Find it: the country to find */
+.gap { height: 16px; }
+#find-prompt { display: flex; align-items: center; gap: 16px; padding: 4px; }
+#f-flag { width: 72px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); flex: none; }
+#f-name { font-size: 28px; font-weight: 800; }
+#f-note { color: var(--muted); font-size: 14px; margin-top: 2px; }
+#f-note.warn { color: #fbbf24; animation: nudge 0.35s ease; }
+@keyframes nudge { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+body.finding #globe canvas { cursor: crosshair; }
+
 #reveal {
   display: flex; gap: 16px; align-items: center; margin-top: 14px; padding: 14px;
   border-radius: 12px; background: rgba(255, 255, 255, 0.05);
@@ -276,6 +286,8 @@ kbd {
   #r-flag { width: 60px; }
   #r-name { font-size: 18px; }
   #r-fact { font-size: 13px; }
+  #f-name { font-size: 22px; }
+  #f-flag { width: 54px; }
   .modes { grid-template-columns: 1fr; }
   .primary kbd { display: none; }
   .over-cols { grid-template-columns: 1fr; }

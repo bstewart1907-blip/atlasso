@@ -30,7 +30,14 @@
   <!-- Start menu -->
   <section id="menu" class="panel glass">
     <h1>Geography<span>Game</span></h1>
-    <p class="sub">Name the country lit up on the globe.</p>
+    <p class="sub" id="menu-sub">Name the country lit up on the globe.</p>
+
+    <div class="label">Game</div>
+    <div class="segmented" id="style">
+      <button data-s="name" class="active">Name it</button>
+      <button data-s="find">Find it</button>
+    </div>
+    <div class="gap"></div>
 
     <div class="label">Difficulty</div>
     <div class="segmented" id="difficulty">
@@ -57,8 +64,15 @@
 
   <!-- Question -->
   <section id="question" class="panel glass hidden">
-    <div class="q-title">Which country is this?</div>
+    <div class="q-title" id="q-title">Which country is this?</div>
     <div id="choices"></div>
+    <div id="find-prompt" class="hidden">
+      <img id="f-flag" alt="">
+      <div class="f-text">
+        <div id="f-name"></div>
+        <div id="f-note">Click it on the globe. Drag to spin, scroll to zoom.</div>
+      </div>
+    </div>
     <div id="reveal" class="hidden">
       <img id="r-flag" alt="">
       <div class="r-text">
