@@ -29,7 +29,11 @@
   // Falls back to the built-in NASA image when offline.
   const TILE_URL = (x, y, l) =>
     `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${l}/${y}/${x}`;
-  const BORDER_ALT = 0.00012;  // borders sit almost exactly on the ground (under 1 km up)
+  const MAX_TILE_LEVEL = 16;
+  let tilesOnline = false;
+  // Borders are lifted just ~130 m. Exactly 0 would make them flicker as they
+  // fight the photo for which is drawn on top.
+  const BORDER_ALT = 0.00002;
 
   const globe = new Globe($('globe'), {
     animateIn: false,
@@ -49,12 +53,15 @@
     .pathPointAlt(BORDER_ALT)
     .pathColor(() => 'rgba(255,255,255,0.55)')
     .pathStroke(null)
-    .pathResolution(1)
+    .pathResolution(0.5)
     .pathTransitionDuration(0)
     // Only the quiz country (and a wrong pick) are drawn as filled shapes
     .polygonsTransitionDuration(0)
     .polygonSideColor(() => 'rgba(0,0,0,0)')
-    .polygonAltitude(BORDER_ALT * 2)
+    .polygonAltitude(BORDER_ALT * 3)
+    .polygonCapCurvatureResolution(0.5)
+    // Smoother ground (finer panels) so borders can sit right on it
+    .globeCurvatureResolution(0.5)
     .htmlElement(() => {
       // Outer box is positioned by the globe; inner parts draw the marker
       const el = document.createElement('div');
@@ -79,8 +86,10 @@
       setTimeout(() => ctl.abort(), 5000);
       const r = await fetch(TILE_URL(0, 0, 1), { signal: ctl.signal, mode: 'cors' });
       if (!r.ok) throw new Error('tile ' + r.status);
-      globe.globeTileEngineUrl(TILE_URL).globeTileEngineMaxLevel(16);
+      globe.globeTileEngineUrl(TILE_URL).globeTileEngineMaxLevel(MAX_TILE_LEVEL);
+      tilesOnline = true;
       $('credit').classList.remove('hidden');
+      if (codes.length) preloadFor(peekTarget());
     } catch (e) {
       console.warn('Offline: using built-in satellite image', e);
     }
@@ -191,12 +200,68 @@
   const name = (c) => window.FACTS[c][0];
 
   // No repeats until every country has come up once (remembered between visits)
-  function nextTarget() {
+  function getQueue() {
     let queue = store.get('queue', []).filter((c) => META[c]);
-    if (!queue.length) queue = shuffle(codes.slice());
+    if (!queue.length) { queue = shuffle(codes.slice()); store.set('queue', queue); }
+    return queue;
+  }
+  function nextTarget() {
+    const queue = getQueue();
     const t = queue.shift();
     store.set('queue', queue);
     return t;
+  }
+  // The country after this one (already decided, so its photos can load early)
+  const peekTarget = () => getQueue()[0];
+
+  // ---------- Preloading (like a game streaming in the next area) ----------
+  // Works out which photo tiles the globe will ask for while flying to a
+  // country, and downloads them ahead of time so the zoom-in is instant.
+  let preloaded = [];          // keep images alive so the browser keeps them ready
+  let preloadedFor = null;
+  const levelFor = (alt) => Math.max(1, Math.min(MAX_TILE_LEVEL, Math.ceil(Math.log2(8 / alt))));
+  function tileXY(lat, lng, z) {
+    const n = 2 ** z;
+    lat = Math.max(-85, Math.min(85, lat));
+    const r = (lat * Math.PI) / 180;
+    const x = Math.floor(((((lng + 180) % 360) + 360) % 360) / 360 * n);
+    const y = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
+    return [Math.min(n - 1, x), Math.max(0, Math.min(n - 1, y))];
+  }
+  function tilesForView(lat, lng, alt, out) {
+    const z = levelFor(alt);
+    const n = 2 ** z;
+    const aspect = window.innerWidth / window.innerHeight;
+    const horizon = (Math.acos(1 / (1 + alt)) * 180) / Math.PI;
+    // Measured: the globe asks for tiles over roughly this much of the view
+    const rLat = Math.min(55 * alt, horizon);
+    const rLng = Math.min((rLat * Math.max(1, aspect) * 1.2) / Math.max(0.2, Math.cos((lat * Math.PI) / 180)), 180);
+    const [x0, y0] = tileXY(lat + rLat, lng - rLng, z);
+    const [x1, y1] = tileXY(lat - rLat, lng + rLng, z);
+    const xs = [];
+    for (let x = x0; ; x = (x + 1) % n) { xs.push(x); if (x === x1 || xs.length >= n) break; }
+    for (const x of xs) for (let y = y0; y <= y1; y++) out.add(`${z}/${x}/${y}`);
+  }
+  function preloadFor(c) {
+    if (!c || !tilesOnline || preloadedFor === c) return;
+    preloadedFor = c;
+    const m = META[c];
+    const finalAlt = altitudeFor(c);
+    const wanted = new Set();
+    // Every zoom level the camera passes through on the way down
+    for (let z = levelFor(2.3); z <= levelFor(finalAlt); z++) {
+      const alt = Math.max(finalAlt, 8 / 2 ** z);
+      tilesForView(m.lat - finalAlt * 7, m.lng, alt, wanted);
+    }
+    // One level sharper than needed, for when you zoom in a little yourself
+    if (finalAlt < 1) tilesForView(m.lat, m.lng, finalAlt / 2, wanted);
+    preloaded = [...wanted].slice(0, 400).map((key) => {
+      const [z, x, y] = key.split('/').map(Number);
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = TILE_URL(x, y, z);
+      return img;
+    });
   }
 
   // Pick 3 wrong answers that are believable for this country
@@ -274,6 +339,7 @@
     controls.autoRotate = true;
     globe.pointOfView({ altitude: 2.6 }, 1200);
     updateMenu();
+    preloadFor(peekTarget());   // first country's photos load while you're on the menu
   }
 
   const DIFF_HINTS = {
@@ -322,6 +388,7 @@
     clearAuto();
     hoverEl.classList.add('hidden');
     game.target = nextTarget();
+    preloadedFor = null;
     game.answered = false; game.picked = null;
     game.asked++;
     game.choices = shuffle([game.target, ...pickDecoys(game.target, game.difficulty)]);
@@ -333,6 +400,8 @@
     flyTo(game.target, () => {
       setMarker(game.target);
       renderChoices();
+      // While you think about this one, quietly load the next country's photos
+      setTimeout(() => preloadFor(peekTarget()), 1500);
       $('question').classList.remove('hidden');
     });
   }
