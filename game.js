@@ -39,12 +39,26 @@
     if (tileEngine && tileEngine.tileBuildPending) tileEngine.updatePov(globe.camera());
     requestAnimationFrame(streamPhotos);
   })();
-  const wrappedLoad = new WeakMap();
+  const wrappedLoad = new WeakMap(), wrappedError = new WeakMap();
   const imgAdd = HTMLImageElement.prototype.addEventListener;
   const imgRemove = HTMLImageElement.prototype.removeEventListener;
   HTMLImageElement.prototype.addEventListener = function (type, fn, opts) {
-    if (type !== 'load' || typeof fn !== 'function') return imgAdd.call(this, type, fn, opts);
     const img = this;
+    // The photo server now and then drops a photo. Without this, that patch of map
+    // stays blurry for good. Try again a few times (a fresh address each time, so
+    // the browser doesn't reuse the failed answer); give up only after that.
+    if (type === 'error' && typeof fn === 'function') {
+      const wrappedErr = function (ev) {
+        const src = String(img.src);
+        if (!src.includes('arcgisonline')) return fn.call(img, ev);
+        const tries = (img.ggRetries = (img.ggRetries || 0) + 1);
+        if (tries > 4) return fn.call(img, ev);
+        setTimeout(() => { img.src = src.split('?')[0] + '?r=' + tries; }, 400 * 2 ** tries);
+      };
+      wrappedError.set(fn, wrappedErr);
+      return imgAdd.call(this, type, wrappedErr, opts);
+    }
+    if (type !== 'load' || typeof fn !== 'function') return imgAdd.call(this, type, fn, opts);
     const wrapped = function (ev) {
       if (!String(img.src).includes('arcgisonline')) return fn.call(img, ev);
       const go = () => photoQueue.push(() => fn.call(img, ev));
@@ -54,7 +68,7 @@
     return imgAdd.call(this, type, wrapped, opts);
   };
   HTMLImageElement.prototype.removeEventListener = function (type, fn, opts) {
-    return imgRemove.call(this, type, (type === 'load' && wrappedLoad.get(fn)) || fn, opts);
+    return imgRemove.call(this, type, (type === 'load' ? wrappedLoad.get(fn) : type === 'error' ? wrappedError.get(fn) : null) || fn, opts);
   };
 
   // ---------- Globe ----------
@@ -287,9 +301,11 @@
       const d = o.__data && o.__data.data;
       if (d && d.properties) o.visible = kindOf(d.properties.code) !== 'hidden';
       o.traverse((k) => {
-        if (!k.material) return;
-        [].concat(k.material).forEach(overGround);
+        if (!k.material || k.userData.ggCopy) return;
+        // (the globe resets "see-through" whenever it recolors a shape, so set it every frame)
+        [].concat(k.material).forEach((m) => { overGround(m); m.transparent = true; });
         k.renderOrder = 3;   // on top of the white borders, so the cyan outline shows
+        if (k.type === 'LineSegments') thickenOutline(k);
       });
     }
   })();
@@ -297,18 +313,51 @@
   // under the curved ground in the middle, which hid patches of it (e.g. Austria).
   // So draw it on top of the ground, but skip any part that's around the back of
   // the globe (past the horizon), so it never shows through the Earth.
+  // Web lines are 1 pixel wide. Up close the borders are bolder than that, so the
+  // outline gets copies nudged a pixel over (like the borders) to match them.
+  // The copies follow the outline's color, which changes when it's repainted.
+  function thickenOutline(line) {
+    let copies = line.userData.ggCopies;
+    if (!copies) {
+      copies = line.userData.ggCopies = [[1, 0], [0, 1], [1, 1]].map((px) => {
+        const m = line.material.clone();
+        m.userData = {};
+        overGround(m, px);
+        const c = new line.constructor(line.geometry, m);
+        c.userData.ggCopy = true;
+        c.renderOrder = 3;
+        c.frustumCulled = false;
+        line.add(c);
+        return c;
+      });
+      updateNudges();
+    }
+    for (const c of copies) {
+      c.material.color.copy(line.material.color);
+      c.material.opacity = line.material.opacity * borderZoomOr1();
+    }
+  }
+  const borderZoomOr1 = () => (borderZoom < 0 ? 1 : borderZoom);
   const R2 = (() => { const p = globe.getCoords(0, 0, 0); return p.x * p.x + p.y * p.y + p.z * p.z; })();
-  function overGround(m) {
+  function overGround(m, nudge) {
     if (m.userData.overGround) return;
     m.userData.overGround = true;
+    // nudge: shift by this many screen pixels (for thicker lines, see thickenOutline)
+    const off = nudge && { value: { x: 0, y: 0 } };
+    if (off) nudged.push({ off, px: nudge[0], py: nudge[1] });
     m.depthTest = false;
+    // Solid things are drawn before see-through ones no matter what, so mark the
+    // outline see-through too; otherwise the white borders get drawn over it.
+    m.transparent = true;
     m.onBeforeCompile = (sh) => {
-      sh.vertexShader = 'varying vec3 vGgWorld;\n' + sh.vertexShader.replace('#include <project_vertex>',
-        '#include <project_vertex>\n  vGgWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      if (off) sh.uniforms.uNudge = off;
+      sh.vertexShader = 'uniform vec2 uNudge;\nvarying vec3 vGgWorld;\n' + sh.vertexShader.replace('#include <project_vertex>',
+        '#include <project_vertex>\n  vGgWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;' +
+        (off ? '\n  gl_Position.xy += uNudge * gl_Position.w;' : ''));
       sh.fragmentShader = 'varying vec3 vGgWorld;\n' + sh.fragmentShader.replace('void main() {',
         `void main() {\n  if (dot(vGgWorld, cameraPosition) < ${R2.toFixed(1)}) discard;`);
     };
-    m.customProgramCacheKey = () => 'gg-over-ground';
+    m.customProgramCacheKey = () => (off ? 'gg-over-ground-nudge' : 'gg-over-ground');
     m.needsUpdate = true;
   }
   // While you think: quietly build the wrong answers' outlines and the next
