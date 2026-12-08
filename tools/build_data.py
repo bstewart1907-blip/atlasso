@@ -109,7 +109,7 @@ def main():
                 # Only use nearby pieces for the camera box
                 # (skip far-away islands like French Guiana or Hawaii)
                 far = great_circle_deg(lat, lon, clat, clon)
-                if far > 25 or (far > 8 and a < biggest * 0.02):
+                if far > 25 or (far > 8 and a < biggest * 0.25):
                     continue
                 for qlon, qlat in pts:
                     qlon = wrap(qlon, lon)

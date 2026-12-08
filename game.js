@@ -569,7 +569,7 @@
     }
     const Attr = gmesh.geometry.attributes.position.constructor;
     for (const sign of [1, -1]) {
-      const pos = [], uv = [], nrm = [], fade = [], idx = [];
+      const pos = [], uv = [], nrm = [], fade = [], pole = [], idx = [];
       const rows = 24, cols = 180;
       for (let i = 0; i <= rows; i++) {
         const lat = sign * (CAP_FROM + ((90 - CAP_FROM) * i) / rows);
@@ -582,6 +582,11 @@
           uv.push((lng + 180) / 360, (lat + 90) / 180);
           const t = Math.min(1, Math.max(0, (Math.abs(lat) - CAP_FROM) / (FADE_TO - CAP_FROM)));
           fade.push(t * t * (3 - 2 * t));
+          // Right at the pole one screen pixel covers every longitude, so the
+          // graphics card falls back to a blurry whole-Earth average (a bright
+          // dot). Ease the last few degrees into one flat, matched color instead.
+          const p = Math.min(1, Math.max(0, (Math.abs(lat) - 86.5) / 2.5));
+          pole.push(p * p * (3 - 2 * p));
         }
       }
       for (let i = 0; i < rows; i++) {
@@ -597,17 +602,21 @@
       geom.setAttribute('normal', new Attr(new Float32Array(nrm), 3));
       geom.setAttribute('uv', new Attr(new Float32Array(uv), 2));
       geom.setAttribute('ggFade', new Attr(new Float32Array(fade), 1));
+      geom.setAttribute('ggPole', new Attr(new Float32Array(pole), 1));
       geom.setIndex(idx);
       // A fresh material with the same photo (copying the globe's own one crashes)
       const mat = new gmat.constructor({
         map: gmat.map, bumpMap: gmat.bumpMap, bumpScale: gmat.bumpScale,
         shininess: gmat.shininess, transparent: true, depthWrite: false,
       });
+      mat.userData.poleColor = { value: new mat.color.constructor(0, 0, 0) };
       mat.onBeforeCompile = (sh) => {
-        sh.vertexShader = 'attribute float ggFade;\nvarying float vGgFade;\n' +
-          sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vGgFade = ggFade;');
-        sh.fragmentShader = 'varying float vGgFade;\n' +
-          sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.a *= vGgFade;');
+        sh.uniforms.ggPoleColor = mat.userData.poleColor;
+        sh.vertexShader = 'attribute float ggFade;\nattribute float ggPole;\nvarying float vGgFade;\nvarying float vGgPole;\n' +
+          sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vGgFade = ggFade;\n  vGgPole = ggPole;');
+        sh.fragmentShader = 'uniform vec3 ggPoleColor;\nvarying float vGgFade;\nvarying float vGgPole;\n' +
+          sh.fragmentShader.replace('#include <map_fragment>',
+            '#include <map_fragment>\n  diffuseColor.rgb = mix(diffuseColor.rgb, ggPoleColor, vGgPole);\n  diffuseColor.a *= vGgFade;');
       };
       mat.customProgramCacheKey = () => 'gg-pole-cap';
       matchCapColor(sign, mat);
@@ -636,6 +645,13 @@
         return sum.map((v) => v / top.length / 255);
       };
       const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+      // The flat color right on the pole: NASA's average just around it (86°-88°)
+      const img = mat.map.image, H = img.height;
+      const q0 = ((90 - 88 * sign) / 180) * H, q1 = ((90 - 86 * sign) / 180) * H;
+      const poleAvg = avg(img, 0, Math.min(q0, q1), img.width, Math.max(1, Math.abs(q1 - q0))).map(lin);
+      const setPole = () => mat.userData.poleColor.value.setRGB(
+        poleAvg[0] * mat.color.r, poleAvg[1] * mat.color.g, poleAvg[2] * mat.color.b);
+      setPole();
       // Satellite photos: the 4 top (or bottom) tiles at zoom 2 cover the whole ring
       const mercY = (lat) => (1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2 * 1024;
       const y0 = mercY(84.5 * sign), y1 = mercY(83 * sign);
@@ -647,7 +663,6 @@
         for (let k = 0; k < 3; k++) sat[k] += a[k] / 4;
       }
       // NASA photo: plain lat/long rows
-      const img = mat.map.image, H = img.height;
       const r0 = ((90 - 84.5 * sign) / 180) * H, r1 = ((90 - 83 * sign) / 180) * H;
       const nasa = avg(img, 0, Math.min(r0, r1), img.width, Math.abs(r1 - r0));
       const gain = sat.map((v, k) => Math.min(8, Math.max(0.3, lin(v) / Math.max(0.002, lin(nasa[k])))));
@@ -655,6 +670,7 @@
       // the ring measurement suggests (tuned by eye)
       const tweak = sign < 0 ? [0.9, 0.93, 0.98] : [1, 1, 1];
       mat.color.setRGB(gain[0] * tweak[0], gain[1] * tweak[1], gain[2] * tweak[2]);
+      setPole();
     } catch (e) { /* offline or blocked: keep the plain photo */ }
   }
 
@@ -1071,6 +1087,16 @@
     }
   }
 
+  // Swap a flag picture without ever showing the old one: it stays hidden
+  // until the new picture has actually arrived.
+  function setFlag(el, src) {
+    const url = new URL(src, location.href).href;
+    if (el.src === url) return;
+    el.style.visibility = 'hidden';
+    el.onload = () => { if (el.src === url) el.style.visibility = ''; };
+    el.src = src;
+  }
+
   function nextQuestion() {
     clearAuto();
     hoverEl.classList.add('hidden');
@@ -1078,6 +1104,10 @@
     preloadedFor = null;
     game.answered = false; game.picked = null;
     game.asked++;
+    // Start loading the flag now, during the flight. If it waits until you answer,
+    // it gets stuck in line behind all the new map photos and shows up late.
+    const flag = `assets/flags/${META[game.target].iso2}.svg`;
+    setFlag($('r-flag'), flag); setFlag($('f-flag'), flag);
     const finding = game.style === 'find';
     game.choices = finding ? [] : shuffle([game.target, ...pickDecoys(game.target, game.difficulty)]);
     updateHud();
@@ -1104,7 +1134,7 @@
     $('find-prompt').classList.toggle('hidden', !finding);
     $('q-title').textContent = finding ? 'Find this country' : 'Which country is this?';
     if (finding) {
-      $('f-flag').src = `assets/flags/${META[game.target].iso2}.svg`;
+      setFlag($('f-flag'), `assets/flags/${META[game.target].iso2}.svg`);
       $('f-name').textContent = name(game.target);
       setFindNote(touchScreen ? 'Tap it on the globe. Drag to spin, pinch to zoom.' : 'Click it on the globe. Drag to spin, scroll to zoom.');
     }
@@ -1139,7 +1169,7 @@
     });
 
     const [nm, capital, fact] = window.FACTS[game.target];
-    $('r-flag').src = `assets/flags/${META[game.target].iso2}.svg`;
+    setFlag($('r-flag'), `assets/flags/${META[game.target].iso2}.svg`);
     $('r-name').innerHTML = '';
     $('r-name').append(nm);
     const tag = document.createElement('span');
@@ -1321,7 +1351,7 @@
     setMarker(null);
     controls.autoRotate = false;
     const [nm, capital, fact] = window.FACTS[e.target];
-    $('p-flag').src = flagSrc(e.target);
+    setFlag($('p-flag'), flagSrc(e.target));
     $('p-name').textContent = nm;
     const said = $('p-said');
     said.className = e.right ? 'ok' : '';
