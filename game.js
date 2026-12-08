@@ -467,20 +467,42 @@
       edgeGeom.setAttribute('position', position); edgeGeom.setAttribute('color', edgeColor);
       shadeBordersByLand(lls, coreColor, edgeColor);
       const layers = [
-        ...[[-1.4, 0], [1.4, 0], [0, -1.4], [0, 1.4]].map((o) => ({ geom: edgeGeom, opacity: 0.4, o, order: 1 })),
-        ...[[0, 0], [0.8, 0], [0, 0.8], [0.8, 0.8]].map((o) => ({ geom: coreGeom, opacity: 0.95, o, order: 2 })),
+        // far: opacity when zoomed out (just a thin line), near: when zoomed in (bold)
+        ...[[-1.4, 0], [1.4, 0], [0, -1.4], [0, 1.4]].map((o) => ({ geom: edgeGeom, far: 0, near: 0.4, o, order: 1 })),
+        { geom: coreGeom, far: 0.6, near: 0.95, o: [0, 0], order: 2 },
+        ...[[0.8, 0], [0, 0.8], [0.8, 0.8]].map((o) => ({ geom: coreGeom, far: 0, near: 0.95, o, order: 2 })),
       ];
       for (const l of layers) {
-        const mat = new Material({ color: 0xffffff, vertexColors: true, transparent: true, opacity: l.opacity, depthWrite: false });
+        const mat = new Material({ color: 0xffffff, vertexColors: true, transparent: true, opacity: l.far, depthWrite: false });
+        borderLayers.push({ mat, far: l.far, near: l.near });
         nudgeLine(mat, l.o);
         const line = new Line(l.geom, mat);   // a LineSegments: each pair of points is one short line
         line.renderOrder = l.order;
         line.frustumCulled = false;
         globe.scene().add(line);
+        borderLayers[borderLayers.length - 1].line = line;
       }
     };
     tryBuild(120);
   }
+
+  // Borders are thin from far away and get bolder as you zoom in
+  const borderLayers = [];
+  let borderZoom = -1;
+  (function fadeBorders() {
+    if (borderLayers.length) {
+      const alt = globe.pointOfView().altitude;
+      const z = Math.min(1, Math.max(0, (1.0 - alt) / 0.6));   // 0 at altitude 1+, 1 at 0.4 and closer
+      if (Math.abs(z - borderZoom) > 0.01) {
+        borderZoom = z;
+        for (const b of borderLayers) {
+          b.mat.opacity = b.far + (b.near - b.far) * z;
+          if (b.line) b.line.visible = b.mat.opacity > 0.01;
+        }
+      }
+    }
+    requestAnimationFrame(fadeBorders);
+  })();
 
   // Country names on hover, only after you've answered (so no cheating)
   const hoverEl = $('hover-name');
