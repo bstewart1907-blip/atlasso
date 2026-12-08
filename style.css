@@ -156,14 +156,66 @@ kbd {
 .primary kbd { background: rgba(0, 0, 0, 0.12); border-color: rgba(0, 0, 0, 0.15); color: #00323b; }
 .primary:hover { filter: brightness(1.08); }
 
-/* Game over */
+/* Results (full screen) */
 #over {
-  top: 50%; left: 50%; transform: translate(-50%, -50%);
-  width: min(380px, calc(100vw - 32px)); padding: 28px; text-align: center;
+  position: fixed; inset: 0; z-index: 6; overflow-y: auto;
+  background: rgba(2, 4, 10, 0.62);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  animation: fadeIn 0.35s ease;
 }
-#over h2 { margin: 0 0 8px; font-size: 26px; }
-#over-score { font-size: 56px; font-weight: 800; color: var(--cyan); }
-#over-best { color: var(--muted); margin: 4px 0 22px; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.over-inner { max-width: 920px; margin: 0 auto; padding: 70px 24px 40px; }
+.over-head { text-align: center; margin-bottom: 28px; }
+#over h2 { margin: 0 0 4px; font-size: 26px; }
+#over-score { font-size: 64px; font-weight: 800; color: var(--cyan); line-height: 1.1; }
+#over-best { color: var(--muted); margin: 4px 0 20px; }
+.over-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.over-col {
+  background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius);
+  padding: 16px;
+}
+.over-col h3 { margin: 0 0 12px 4px; font-size: 15px; text-transform: uppercase; letter-spacing: 1.5px; }
+.over-col.missed h3 { color: var(--red); }
+.over-col.right h3 { color: var(--green); }
+.over-col h3 span { color: var(--muted); font-weight: 600; }
+.res-list { display: flex; flex-direction: column; gap: 8px; }
+.res-empty { color: var(--muted); font-size: 14px; padding: 6px 4px; }
+.res-row {
+  display: flex; align-items: center; gap: 12px; text-align: left; width: 100%;
+  padding: 10px 12px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border);
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+.res-row:hover { border-color: var(--cyan); background: rgba(34, 230, 255, 0.1); }
+.res-row:active { transform: scale(0.99); }
+.res-row img { width: 44px; border-radius: 4px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); flex: none; }
+.res-row .res-name { font-weight: 700; }
+.res-row .res-said { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.res-row .res-said b { color: var(--red); font-weight: 600; }
+.res-row .res-go { margin-left: auto; color: var(--muted); font-size: 18px; }
+.over-tip { text-align: center; color: var(--muted); font-size: 13px; margin-top: 18px; }
+
+/* One country picked from the results */
+#peek {
+  left: 50%; bottom: 20px; transform: translateX(-50%);
+  width: min(560px, calc(100vw - 24px)); padding: 16px;
+  animation: fadeUp 0.3s ease;
+}
+.peek-main { display: flex; gap: 16px; align-items: center; }
+#p-flag { width: 84px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); flex: none; }
+#p-name { font-size: 22px; font-weight: 800; }
+#p-said { font-size: 14px; color: var(--muted); margin-top: 2px; }
+#p-said b { color: var(--red); }
+#p-said.ok { color: var(--green); }
+#p-capital { color: var(--muted); font-size: 14px; margin-top: 2px; }
+#p-fact { font-size: 15px; margin-top: 8px; line-height: 1.4; }
+.peek-buttons { display: flex; gap: 10px; margin-top: 14px; }
+.peek-buttons .primary { margin: 0 auto; }
+#p-prev, #p-next {
+  width: 44px; border-radius: 12px; font-size: 22px; line-height: 1;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid var(--glass-border);
+}
+#p-prev:disabled, #p-next:disabled { opacity: 0.3; cursor: default; }
 .over-buttons { display: flex; gap: 10px; justify-content: center; }
 .over-buttons button:not(.primary) {
   padding: 11px 18px; border-radius: 12px; background: rgba(255, 255, 255, 0.08);
@@ -205,7 +257,7 @@ kbd {
 
 /* Wide screens: menu and game-over card sit to the left so the globe stays in view */
 @media (min-width: 1000px) {
-  #menu, #over { left: max(5vw, 32px); transform: translateY(-50%); }
+  #menu { left: max(5vw, 32px); transform: translateY(-50%); }
 }
 
 /* ---------- Phones ---------- */
@@ -226,6 +278,13 @@ kbd {
   #r-fact { font-size: 13px; }
   .modes { grid-template-columns: 1fr; }
   .primary kbd { display: none; }
+  .over-cols { grid-template-columns: 1fr; }
+  .over-inner { padding: 60px 12px 30px; }
+  #over-score { font-size: 52px; }
+  #peek { bottom: 10px; padding: 12px; }
+  #p-flag { width: 60px; }
+  #p-name { font-size: 18px; }
+  #p-fact { font-size: 13px; }
 }
 
 #credit {

@@ -22,6 +22,7 @@
     target: null, choices: [], answered: false, picked: null,
     score: 0, asked: 0, lives: START_LIVES, streak: 0,
   };
+  let peekAt = -1;   // results: which answered country is on the globe (-1 = none)
   let autoTimer = null, autoStart = 0, autoPaused = false, flying = false;
   let tileEngine = null;      // the globe's photo-tile engine, once it exists
   let lightTiles = false;     // true during the fast part of a flight
@@ -821,7 +822,8 @@
     const p0 = globe.getScreenCoords(cur.lat, cur.lng, 0), p1 = globe.getScreenCoords(cur.lat + 1, cur.lng, 0);
     const degPerPx = (1 / Math.max(1, Math.abs(p0.y - p1.y))) * (alt / cur.altitude);
     // Put the pair in the middle of the space above the card
-    const cardTop = $('question').getBoundingClientRect().top;
+    const card = $('peek').classList.contains('hidden') ? $('question') : $('peek');
+    const cardTop = card.getBoundingClientRect().top;
     const shiftPx = window.innerHeight / 2 - cardTop / 2;
     globe.pointOfView({ lat: lat - shiftPx * degPerPx, lng, altitude: alt }, 900);
   }
@@ -865,7 +867,8 @@
     paintPolygons(); setMarker(null);
     buildShapes([peekTarget()]);   // first country's highlight is ready before you press play
     $('menu').classList.remove('hidden');
-    ['hud', 'question', 'over'].forEach((id) => $(id).classList.add('hidden'));
+    peekAt = -1;
+    ['hud', 'question', 'over', 'peek'].forEach((id) => $(id).classList.add('hidden'));
     controls.autoRotate = true;
     globe.pointOfView({ altitude: 2.6 }, 1200);
     updateMenu();
@@ -904,9 +907,11 @@
   document.querySelectorAll('.mode').forEach((b) => b.addEventListener('click', () => startGame(b.dataset.mode)));
 
   function startGame(mode) {
-    Object.assign(game, { mode, score: 0, asked: 0, lives: START_LIVES, streak: 0 });
+    Object.assign(game, { mode, score: 0, asked: 0, lives: START_LIVES, streak: 0, history: [] });
     $('menu').classList.add('hidden');
     $('over').classList.add('hidden');
+    $('peek').classList.add('hidden');
+    peekAt = -1;
     $('hud').classList.remove('hidden');
     $('hud-mode').textContent = (mode === 'round' ? 'Quick Round' : 'Endless') +
       ' · ' + game.difficulty[0].toUpperCase() + game.difficulty.slice(1);
@@ -967,6 +972,7 @@
     if (game.answered || !game.target) return;
     game.answered = true; game.picked = c;
     const right = c === game.target;
+    game.history.push({ target: game.target, picked: c, right });
     if (right) game.score++;
     else if (game.mode === 'endless') game.lives--;
     updateHud();
@@ -1018,10 +1024,94 @@
     const unit = game.mode === 'round' ? '/' + ROUND_LENGTH : '';
     $('over-best').textContent = isBest && game.score > 0 ? 'New best score!'
       : prev === null || prev === 0 ? 'Play again to set a best score' : `Best: ${prev}${unit}`;
-    $('over').classList.remove('hidden');
+    showResults();
     controls.autoRotate = true;
     globe.pointOfView({ altitude: 2.4 }, 1500);
   }
+
+  // ---------- Results ----------
+  // Every country from the game, missed ones first. Click one to fly there.
+  const flagSrc = (c) => `assets/flags/${META[c].iso2}.svg`;
+  function showResults() {
+    const h = game.history || [];
+    const fill = (box, list, empty) => {
+      box.innerHTML = '';
+      if (!list.length) { box.innerHTML = `<div class="res-empty">${empty}</div>`; return; }
+      for (const i of list) {
+        const { target, picked, right } = h[i];
+        const b = document.createElement('button');
+        b.className = 'res-row';
+        b.innerHTML = `<img alt=""><div><div class="res-name"></div>${right ? '' : '<div class="res-said">You said <b></b></div>'}</div><span class="res-go">›</span>`;
+        b.querySelector('img').src = flagSrc(target);
+        b.querySelector('.res-name').textContent = name(target);
+        if (!right) b.querySelector('.res-said b').textContent = name(picked);
+        b.addEventListener('click', () => peekResult(i));
+        box.appendChild(b);
+      }
+    };
+    const missed = h.map((x, i) => i).filter((i) => !h[i].right);
+    const got = h.map((x, i) => i).filter((i) => h[i].right);
+    fill($('missed-list'), missed, 'None. Perfect game!');
+    fill($('right-list'), got, 'None this time. Next round!');
+    $('missed-count').textContent = missed.length;
+    $('right-count').textContent = got.length;
+    $('peek').classList.add('hidden');
+    $('hud').classList.add('hidden');   // the results cover the whole screen
+    $('over').classList.remove('hidden');
+    $('over').scrollTop = 0;
+  }
+  // Order the arrows walk through: same as the lists (missed first)
+  const peekOrder = () => {
+    const h = game.history || [];
+    return [...h.keys()].filter((i) => !h[i].right).concat([...h.keys()].filter((i) => h[i].right));
+  };
+  function peekResult(i) {
+    const e = game.history[i];
+    if (!e) return;
+    peekAt = i;
+    $('over').classList.add('hidden');
+    $('hud').classList.remove('hidden');
+    // Reuse the quiz highlight: the country in cyan, your wrong pick in red
+    game.target = e.target; game.picked = e.picked; game.answered = true;
+    buildShapes([e.target, e.right ? null : e.picked]);
+    paintPolygons();
+    setMarker(null);
+    controls.autoRotate = false;
+    const [nm, capital, fact] = window.FACTS[e.target];
+    $('p-flag').src = flagSrc(e.target);
+    $('p-name').textContent = nm;
+    const said = $('p-said');
+    said.className = e.right ? 'ok' : '';
+    if (e.right) said.textContent = 'You got this one';
+    else { said.innerHTML = 'You said <b></b>'; said.querySelector('b').textContent = name(e.picked); }
+    $('p-capital').textContent = 'Capital: ' + capital;
+    $('p-fact').textContent = fact;
+    const order = peekOrder(), k = order.indexOf(i);
+    $('p-prev').disabled = k <= 0;
+    $('p-next').disabled = k >= order.length - 1;
+    $('peek').classList.remove('hidden');
+    flyTo(e.target, () => {
+      if (peekAt !== i) return;
+      setMarker(e.target);
+      if (!e.right) showBoth(e.target, e.picked);
+    });
+  }
+  function stepPeek(d) {
+    const order = peekOrder(), k = order.indexOf(peekAt) + d;
+    if (k >= 0 && k < order.length) peekResult(order[k]);
+  }
+  function backToResults() {
+    peekAt = -1;
+    cancelFlight();
+    game.target = null; game.picked = null;
+    paintPolygons(); setMarker(null);
+    showResults();
+    controls.autoRotate = true;
+    globe.pointOfView({ altitude: 2.4 }, 1200);
+  }
+  $('p-back').addEventListener('click', backToResults);
+  $('p-prev').addEventListener('click', () => stepPeek(-1));
+  $('p-next').addEventListener('click', () => stepPeek(1));
 
   // ---------- Auto-move ----------
   const autoToggle = $('auto-toggle');
@@ -1083,6 +1173,12 @@
 
   window.addEventListener('keydown', (e) => {
     if (!game.mode) return;
+    if (peekAt >= 0) {
+      if (e.key === 'Escape') backToResults();
+      else if (e.key === 'ArrowLeft') stepPeek(-1);
+      else if (e.key === 'ArrowRight') stepPeek(1);
+      return;
+    }
     if (!game.answered && !flying && /^[1-4]$/.test(e.key) && !$('question').classList.contains('hidden')) {
       answer(game.choices[+e.key - 1]);
     } else if (game.answered && (e.key === ' ' || e.key === 'Enter')) {

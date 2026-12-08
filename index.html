@@ -75,13 +75,47 @@
   </section>
 
   <!-- Game over -->
-  <section id="over" class="panel glass hidden">
-    <h2 id="over-title"></h2>
-    <div id="over-score"></div>
-    <div id="over-best"></div>
-    <div class="over-buttons">
-      <button id="btn-again" class="primary">Play again</button>
-      <button id="btn-over-menu">Menu</button>
+  <!-- Results: full screen, every country from the game -->
+  <section id="over" class="hidden">
+    <div class="over-inner">
+      <div class="over-head">
+        <h2 id="over-title"></h2>
+        <div id="over-score"></div>
+        <div id="over-best"></div>
+        <div class="over-buttons">
+          <button id="btn-again" class="primary">Play again</button>
+          <button id="btn-over-menu">Menu</button>
+        </div>
+      </div>
+      <div class="over-cols">
+        <div class="over-col missed">
+          <h3>Missed <span id="missed-count"></span></h3>
+          <div id="missed-list" class="res-list"></div>
+        </div>
+        <div class="over-col right">
+          <h3>Got right <span id="right-count"></span></h3>
+          <div id="right-list" class="res-list"></div>
+        </div>
+      </div>
+      <p class="over-tip">Click any country to see it on the globe.</p>
+    </div>
+  </section>
+
+  <!-- Looking at one country from the results -->
+  <section id="peek" class="panel glass hidden">
+    <div class="peek-main">
+      <img id="p-flag" alt="">
+      <div class="r-text">
+        <div id="p-name"></div>
+        <div id="p-said"></div>
+        <div id="p-capital"></div>
+        <div id="p-fact"></div>
+      </div>
+    </div>
+    <div class="peek-buttons">
+      <button id="p-prev" title="Previous (←)">‹</button>
+      <button id="p-back" class="primary">Back to results <kbd>Esc</kbd></button>
+      <button id="p-next" title="Next (→)">›</button>
     </div>
   </section>
 
