@@ -15,3 +15,8 @@ A satellite-globe quiz: the globe spins to a random country, lights up its borde
 - `assets/data/meta.json`: camera spots, sizes, neighbors. Rebuild with `python tools/build_data.py`.
 - Satellite photos: Esri World Imagery tiles, loaded live and sharper as you zoom (needs internet; credit shown bottom-left). Offline it falls back to the built-in NASA image.
 - `assets/lib/globe.gl.min.js` (globe.gl 2.46.2, MIT), `assets/img/` (NASA Blue Marble via three-globe examples), `assets/data/ne_50m.geojson` (Natural Earth, public domain), `assets/flags/` (flag-icons 7.2.3, MIT).
+
+## Note: patched globe library
+`assets/lib/globe.gl.min.js` has one small edit (search for `GG patch`): the photo-tile
+engine builds the nearest tiles first, at most `tileBuildBudget` per frame. This keeps
+flights smooth at full photo sharpness. If you ever update globe.gl, re-apply it.

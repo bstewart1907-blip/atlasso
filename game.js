@@ -23,6 +23,8 @@
     score: 0, asked: 0, lives: START_LIVES, streak: 0,
   };
   let autoTimer = null, autoStart = 0, autoPaused = false, flying = false;
+  let tileEngine = null;      // the globe's photo-tile engine, once it exists
+  let lightTiles = false;     // true during the fast part of a flight
 
   // ---------- Photo streaming budget (like a game engine) ----------
   // New map photos are decoded in the background, then handed to the globe a
@@ -33,6 +35,8 @@
     const end = performance.now() + (flying ? 3 : 8);
     let n = 0;
     while (photoQueue.length && (n++ < 1 || performance.now() < end)) photoQueue.pop()();
+    // Tiles left over from the per-frame build budget: keep building while the camera is still
+    if (tileEngine && tileEngine.tileBuildPending) tileEngine.updatePov(globe.camera());
     requestAnimationFrame(streamPhotos);
   })();
   const wrappedLoad = new WeakMap();
@@ -65,10 +69,11 @@
   // photo pixel (like Google Maps), measured for this window's size and sharpness.
   // globe.gl's own default is a fixed 8, which stretches the photos on big screens.
   const tileSharpness = () => 0.0259 * window.innerHeight * pixelRatio();
-  // While the camera flies, use 2 steps less photo detail: you can't see it in
-  // motion, and building hundreds of sharp tiles mid-flight caused hitches.
-  // Full sharpness switches back on the moment the camera lands.
-  const FLIGHT_DETAIL = 1 / 4;
+  // Photo detail while flying, compared with when still. 1 = just as sharp.
+  // (Smooth because tiles are built a few per frame, nearest first; see TILE_BUILD_BUDGET.)
+  const FLIGHT_DETAIL = 1;
+  // Most new photo tiles the globe may build in one frame (the rest follow next frames)
+  const TILE_BUILD_BUDGET = 12;
   const SHARPEN = 0.4;   // gentle sharpening of the photos, like map apps do
   let tilesOnline = false;
   // Borders are lifted just ~130 m. Exactly 0 would make them flicker as they
@@ -144,6 +149,7 @@
     // The globe creates its photo engine a moment after it's switched on: wait for it
     if (!engine) { if (tries < 300) requestAnimationFrame(() => warmUpTileGrids(tries + 1)); return; }
     tileEngine = engine;
+    engine.tileBuildBudget = TILE_BUILD_BUDGET;   // needs the patched globe.gl.min.js
     setTileDetail();
     // Build each photo tile from about 6x6 panels, whatever its size. The globe's
     // "1 panel per degree" made big tiles 10x heavier than needed and froze
@@ -195,8 +201,6 @@
     requestAnimationFrame(freeSome);
   })();
 
-  let tileEngine = null;
-  let lightTiles = false;   // true during the fast part of a flight
   function setTileDetail() {
     if (!tileEngine) return;
     const k = tileSharpness() * (lightTiles ? FLIGHT_DETAIL : 1);
