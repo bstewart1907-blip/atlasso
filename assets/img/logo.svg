@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Atlasso logo: the world, roped by a lasso, with one country lit up like in the game -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1a30"/>
+      <stop offset="1" stop-color="#03060e"/>
+    </linearGradient>
+    <radialGradient id="sea" cx="0.36" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#2296c0"/>
+      <stop offset="0.55" stop-color="#0b4f78"/>
+      <stop offset="1" stop-color="#05213c"/>
+    </radialGradient>
+    <radialGradient id="land" cx="0.3" cy="0.25" r="0.9">
+      <stop offset="0" stop-color="#9ad67a"/>
+      <stop offset="0.6" stop-color="#4e9a55"/>
+      <stop offset="1" stop-color="#2c6b3e"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.6" stop-color="#22e6ff" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#22e6ff" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="ball"><circle cx="124" cy="140" r="68"/></clipPath>
+    <radialGradient id="shade" cx="0.3" cy="0.25" r="0.95">
+      <stop offset="0.45" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.45"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+  <circle cx="124" cy="140" r="90" fill="url(#glow)"/>
+
+  <!-- back half of the loop, behind the globe -->
+  <g transform="translate(124 146) rotate(-20)" fill="none" stroke-linecap="round">
+    <path d="M -100 0 A 100 28 0 0 1 100 0" stroke="#8a5c26" stroke-width="10"/>
+    <path d="M -100 0 A 100 28 0 0 1 100 0" stroke="#c9944c" stroke-width="10" stroke-dasharray="6 7" opacity="0.7"/>
+  </g>
+
+  <!-- globe -->
+  <circle cx="124" cy="140" r="68" fill="url(#sea)"/>
+  <g clip-path="url(#ball)">
+    <path d="M70 100 C82 86 102 88 106 100 C110 112 98 116 96 126 C94 136 106 144 102 160 C98 176 88 186 82 178 C76 168 82 152 76 142 C68 130 60 112 70 100 Z" fill="url(#land)"/>
+    <path d="M136 96 C148 86 170 90 176 102 C181 114 172 122 172 134 C172 150 160 170 150 173 C141 176 140 160 136 150 C132 140 124 132 127 118 C129 108 128 102 136 96 Z" fill="url(#land)"/>
+    <path d="M147 116 C155 111 165 115 166 124 C167 133 158 138 151 135 C144 132 141 121 147 116 Z" fill="#22e6ff" fill-opacity="0.55" stroke="#9ff4ff" stroke-width="2.5"/>
+    <g fill="none" stroke="#bff7ff" stroke-opacity="0.22" stroke-width="2">
+      <ellipse cx="124" cy="140" rx="68" ry="22"/>
+      <ellipse cx="124" cy="140" rx="26" ry="68"/>
+    </g>
+    <circle cx="124" cy="140" r="68" fill="url(#shade)"/>
+  </g>
+  <circle cx="124" cy="140" r="68" fill="none" stroke="#22e6ff" stroke-width="3"/>
+
+  <!-- front half of the loop -->
+  <g transform="translate(124 146) rotate(-20)" fill="none" stroke-linecap="round">
+    <path d="M 100 0 A 100 28 0 0 1 -100 0" stroke="#e0a850" stroke-width="10"/>
+    <path d="M 100 0 A 100 28 0 0 1 -100 0" stroke="#8a5c26" stroke-width="10" stroke-dasharray="6 7" opacity="0.45"/>
+  </g>
+  <!-- the tail, flicking up to the corner -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M 214 108 C 238 90 236 60 214 47 C 197 37 198 23 214 21" stroke="#e0a850" stroke-width="9"/>
+    <path d="M 214 108 C 238 90 236 60 214 47 C 197 37 198 23 214 21" stroke="#8a5c26" stroke-width="9" stroke-dasharray="6 7" opacity="0.45"/>
+  </g>
+  <!-- the knot (the honda) where the loop meets the tail -->
+  <rect x="203" y="100" width="21" height="16" rx="5" transform="rotate(-20 213 108)" fill="#c08532" stroke="#fbe0a6" stroke-width="2"/>
+</svg>

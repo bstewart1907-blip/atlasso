@@ -71,6 +71,7 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.3); }
   width: min(460px, calc(100vw - 32px)); padding: 30px 28px 22px;
   text-align: center;
 }
+#menu .logo { display: block; width: 72px; height: 72px; margin: 0 auto 8px; filter: drop-shadow(0 6px 18px rgba(34, 230, 255, 0.25)); }
 #menu h1 {
   margin: 0; font-size: 38px; font-weight: 800; letter-spacing: -1px;
 }
