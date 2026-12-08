@@ -456,12 +456,23 @@
       const px = cx.getImageData(0, 0, W, H).data;
       const core = coreColor.array, edge = edgeColor.array;
       for (let i = 0; i < lls.length / 2; i++) {
-        const x = Math.min(W - 1, Math.max(0, Math.floor(((lls[2 * i] + 180) / 360) * W)));
-        const y = Math.min(H - 1, Math.max(0, Math.floor(((90 - lls[2 * i + 1]) / 180) * H)));
-        const k = (y * W + x) * 4;
-        const lum = (0.299 * px[k] + 0.587 * px[k + 1] + 0.114 * px[k + 2]) / 255;
-        // 0 = dark land (white line), 1 = bright land (dark line); smooth in between
-        const t = Math.min(1, Math.max(0, (lum - 0.25) / 0.1));
+        const x0 = Math.floor(((lls[2 * i] + 180) / 360) * W);
+        const y0 = Math.floor(((90 - lls[2 * i + 1]) / 180) * H);
+        // Average a small patch, so one bright speck can't flip a border dark
+        let lum = 0, cnt = 0;
+        for (let dy = -2; dy <= 2; dy++) {
+          for (let dx = -2; dx <= 2; dx++) {
+            const x = Math.min(W - 1, Math.max(0, x0 + dx));
+            const y = Math.min(H - 1, Math.max(0, y0 + dy));
+            const k = (y * W + x) * 4;
+            lum += (0.299 * px[k] + 0.587 * px[k + 1] + 0.114 * px[k + 2]) / 255;
+            cnt++;
+          }
+        }
+        lum /= cnt;
+        // Dark lines only over really bright ground (desert, snow, ice: 0.5+).
+        // Green and brown grassland (Russia, Kazakhstan steppe: 0.25-0.4) stays white.
+        const t = Math.min(1, Math.max(0, (lum - 0.45) / 0.1));
         const s = t * t * (3 - 2 * t);
         const c = 1 - s * 0.95;          // core: white -> near-black
         const e = s;                     // edge: black -> white
