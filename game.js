@@ -46,22 +46,13 @@
     .showAtmosphere(true)
     .atmosphereColor('#5fb8ff')
     .atmosphereAltitude(0.16)
-    // All borders: thin lines lying on the surface
-    .pathPoints((d) => d.pts)
-    .pathPointLat((p) => p[1])
-    .pathPointLng((p) => p[0])
-    .pathPointAlt(BORDER_ALT)
-    .pathColor(() => 'rgba(255,255,255,0.55)')
-    .pathStroke(null)
-    .pathResolution(0.5)
-    .pathTransitionDuration(0)
     // Only the quiz country (and a wrong pick) are drawn as filled shapes
     .polygonsTransitionDuration(0)
     .polygonSideColor(() => 'rgba(0,0,0,0)')
     .polygonAltitude(BORDER_ALT * 3)
     .polygonCapCurvatureResolution(0.5)
     // Smoother ground (finer panels) so borders can sit right on it
-    .globeCurvatureResolution(0.5)
+    .globeCurvatureResolution(1)
     .htmlElement(() => {
       // Outer box is positioned by the globe; inner parts draw the marker
       const el = document.createElement('div');
@@ -70,6 +61,9 @@
       return el;
     })
     .htmlAltitude(0);
+
+  // Open the page with ?debug to inspect the globe from the browser console
+  if (location.search.includes('debug')) window.__gg = { globe };
 
   const controls = globe.controls();
   controls.enableDamping = true;
@@ -149,6 +143,64 @@
     return null;
   }
 
+  // Where on the globe is this screen point? Plain sphere math (much cheaper
+  // than testing the detailed globe mesh triangle by triangle).
+  function screenToLatLng(x, y) {
+    const cam = globe.camera();
+    const V3 = cam.position.constructor;
+    const rect = globe.renderer().domElement.getBoundingClientRect();
+    const p = new V3(((x - rect.left) / rect.width) * 2 - 1, -((y - rect.top) / rect.height) * 2 + 1, 0.5).unproject(cam);
+    const o = cam.position, d = p.sub(o).normalize();
+    const R = globe.getGlobeRadius();
+    const b = o.dot(d), c = o.dot(o) - R * R, disc = b * b - c;
+    if (disc < 0) return null;
+    const t = -b - Math.sqrt(disc);
+    const hit = o.clone().add(d.multiplyScalar(t));
+    return globe.toGeoCoords({ x: hit.x, y: hit.y, z: hit.z });
+  }
+
+  // ---------- Borders, batched ----------
+  // Like a game engine, draw all ~1,500 border lines as ONE object (one draw call)
+  // instead of one object per line.
+  function buildBorders(rings) {
+    // Borrow the three.js classes globe.gl already uses (its built-in, hidden grid lines)
+    const tryBuild = (triesLeft) => {
+      let sample = null;
+      globe.scene().traverse((o) => {
+        if (!sample && o.type === 'LineSegments' && o.material.type === 'LineBasicMaterial') sample = o;
+      });
+      if (!sample) { if (triesLeft) requestAnimationFrame(() => tryBuild(triesLeft - 1)); return; }
+      const Line = sample.constructor;
+      // Walk up to the plain base geometry class (the one that defines setAttribute)
+      let Geometry = sample.geometry.constructor;
+      while (!Object.prototype.hasOwnProperty.call(Geometry.prototype, 'setAttribute')) {
+        Geometry = Object.getPrototypeOf(Geometry.prototype).constructor;
+      }
+      const Attr = sample.geometry.attributes.position.constructor;
+      const Material = sample.material.constructor;
+      const pts = [];
+      const push = (lng, lat) => { const c = globe.getCoords(lat, lng, BORDER_ALT); pts.push(c.x, c.y, c.z); };
+      for (const ring of rings) {
+        for (let i = 0; i < ring.length - 1; i++) {
+          const [x1, y1] = ring[i], [x2, y2] = ring[i + 1];
+          if (Math.abs(x2 - x1) > 180) continue;            // date-line wrap, skip
+          // Split long straight edges so they follow the globe's curve
+          const n = Math.max(1, Math.ceil(Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)) / 0.5));
+          for (let k = 0; k < n; k++) {
+            push(x1 + ((x2 - x1) * k) / n, y1 + ((y2 - y1) * k) / n);
+            push(x1 + ((x2 - x1) * (k + 1)) / n, y1 + ((y2 - y1) * (k + 1)) / n);
+          }
+        }
+      }
+      const geom = new Geometry();
+      geom.setAttribute('position', new Attr(new Float32Array(pts), 3));
+      const mat = new Material({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false });
+      const borders = new Line(geom, mat);   // a LineSegments: each pair of points is one short line
+      globe.scene().add(borders);
+    };
+    tryBuild(120);
+  }
+
   // Country names on hover, only after you've answered (so no cheating)
   const hoverEl = $('hover-name');
   let hoverPending = false;
@@ -159,8 +211,9 @@
     hoverPending = true;
     requestAnimationFrame(() => {
       hoverPending = false;
-      const canShow = FEATURES.length && (game.answered || !game.mode) && e.target.tagName === 'CANVAS';
-      const at = canShow && globe.toGlobeCoords(e.clientX, e.clientY);
+      const canShow = FEATURES.length && (game.answered || !game.mode) &&
+        e.target.tagName === 'CANVAS' && e.buttons === 0;   // not while dragging
+      const at = canShow && screenToLatLng(e.clientX, e.clientY);
       const f = at && countryAt(at.lat, at.lng);
       if (!f) { hoverEl.classList.add('hidden'); return; }
       const code = partToCode[f.properties.ADM0_A3];
@@ -178,17 +231,17 @@
     codes = Object.keys(meta);
     for (const c of codes) for (const p of meta[c].parts) partToCode[p] = c;
     FEATURES = geo.features.filter((f) => f.properties.ADM0_A3 !== 'ATA');
-    const lines = [];
+    const rings = [];
     for (const f of FEATURES) {
       const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
       let b = [180, 90, -180, -90];
       for (const poly of polys) for (const ring of poly) {
-        lines.push({ pts: ring });
+        rings.push(ring);
         for (const [x, y] of ring) b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)];
       }
       f.bbox = b;
     }
-    globe.pathsData(lines);
+    buildBorders(rings);
     paintPolygons();
     return firstTiles;
   }).then(() => {
