@@ -172,6 +172,7 @@ body.finding #globe canvas { cursor: crosshair; }
   background: rgba(2, 4, 10, 0.62);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   animation: fadeIn 0.35s ease;
+  scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 .over-inner { max-width: 920px; margin: 0 auto; padding: 70px 24px 40px; }

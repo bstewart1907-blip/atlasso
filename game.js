@@ -809,7 +809,8 @@
   let markerPts = null;
   // After a wrong answer, ease the camera so both the right country and your
   // pick are in view above the answer card (it grows when the fact appears).
-  function showBoth(a, b) {
+  // zoomIn: allowed to move closer (Find it starts far out; Name it is already close)
+  function showBoth(a, b, zoomIn) {
     if (flying) return;
     const A = centerOf(a), B = centerOf(b);
     const sa = META[a].span / 2, sb = META[b].span / 2;
@@ -820,7 +821,8 @@
     const span = Math.max(n - s, (e - w) * Math.cos(lat * Math.PI / 180));
     const cur = globe.pointOfView();
     const portrait = window.innerWidth < window.innerHeight ? 1.5 : 1;
-    const alt = Math.min(2.3, Math.max(cur.altitude, (0.1 + span * 0.032) * portrait));
+    const fit = (0.1 + span * 0.032) * portrait;
+    const alt = Math.min(2.3, zoomIn ? Math.max(0.12, fit) : Math.max(cur.altitude, fit));
     // Degrees per screen pixel right now, scaled to the new height
     const p0 = globe.getScreenCoords(cur.lat, cur.lng, 0), p1 = globe.getScreenCoords(cur.lat + 1, cur.lng, 0);
     const degPerPx = (1 / Math.max(1, Math.abs(p0.y - p1.y))) * (alt / cur.altitude);
@@ -831,10 +833,13 @@
     globe.pointOfView({ lat: lat - shiftPx * degPerPx, lng, altitude: alt }, 900);
   }
 
-  function setMarker(c) {
+  // always: also circle smallish countries (Find it, where you may be zoomed far out)
+  function setMarker(c, always) {
     const m = c && META[c];
     markerPts = null;
-    if (m && isTinyIsland(c)) {
+    if (m && always && !isTinyIsland(c) && m.span < 3) {
+      markerPts = [[m.lat - m.span / 2, m.lng - m.span / 2], [m.lat + m.span / 2, m.lng + m.span / 2]];
+    } else if (m && isTinyIsland(c)) {
       markerPts = [];
       for (const [w, s, e, n] of groupOf(c).boxes) markerPts.push([s, w], [s, e], [n, w], [n, e]);
     } else if (m && m.span < 0.1) markerPts = [[m.lat, m.lng]];
@@ -981,7 +986,7 @@
     if (finding) {
       $('f-flag').src = `assets/flags/${META[game.target].iso2}.svg`;
       $('f-name').textContent = name(game.target);
-      setFindNote('Click it on the globe. Drag to spin, scroll to zoom.');
+      setFindNote(touchScreen ? 'Tap it on the globe. Drag to spin, pinch to zoom.' : 'Click it on the globe. Drag to spin, scroll to zoom.');
     }
     const box = $('choices');
     box.innerHTML = '';
@@ -1027,13 +1032,13 @@
     $('next-row').classList.remove('hidden');
     if (game.style === 'find') {
       $('find-prompt').classList.add('hidden');
-      setMarker(game.target);
+      setMarker(game.target, !right);   // after a miss you may be far out: circle it
       if (right) {   // glide in to show it off
         const m = centerOf(game.target), alt = altitudeFor(game.target);
         globe.pointOfView({ lat: m.lat - alt * 7, lng: m.lng, altitude: alt }, 1000);
       }
     }
-    if (!right) showBoth(game.target, c);
+    if (!right) showBoth(game.target, c, game.style === 'find');
 
     const finished = (game.mode === 'round' && game.asked >= ROUND_LENGTH) ||
       (game.mode === 'endless' && game.lives <= 0);
@@ -1083,28 +1088,32 @@
       const near = codes.filter((x) => x !== c).sort((a, b) => distDeg(c, a) - distDeg(c, b));
       group = [c, ...(m.neighbors.length >= 2 ? m.neighbors.filter((x) => META[x]) : near.slice(0, 3))];
     } else {
-      group = codes.filter((x) => META[x].subregion === m.subregion);
+      // the 6 closest countries (whole sub-regions like "Southern Asia" were half the world)
+      group = [c, ...codes.filter((x) => x !== c).sort((a, b) => distDeg(c, a) - distDeg(c, b)).slice(0, 6)];
     }
     const unwrap = (x) => x + 360 * Math.round((m.lng - x) / 360);   // keep groups across the date line together
     let [w, s, e, n] = [Infinity, Infinity, -Infinity, -Infinity];
     for (const x of group) {
-      const g = META[x], h = Math.min(g.span, 40) / 2, lng = unwrap(g.lng);
+      const g = META[x], h = Math.min(g.span, 14) / 2, lng = unwrap(g.lng);   // only the middle of giants like China
       w = Math.min(w, lng - h); e = Math.max(e, lng + h); s = Math.min(s, g.lat - h); n = Math.max(n, g.lat + h);
     }
     const lat = (s + n) / 2;
     const span = Math.max(n - s, (e - w) * Math.cos(lat * Math.PI / 180));
-    const altitude = Math.max(0.45, Math.min(2.4, (0.15 + span * 0.03) * portrait));
+    const altitude = Math.max(0.45, Math.min(game.difficulty === 'easy' ? 1.1 : 1.5, (0.15 + span * 0.03) * portrait));
     // (a bit south, so the card at the bottom doesn't cover the group)
-    return { lat: lat - altitude * 3, lng: ((w + e) / 2 + 540) % 360 - 180, altitude };
+    return { lat: lat - altitude * 2, lng: ((w + e) / 2 + 540) % 360 - 180, altitude };
   }
+  const touchScreen = matchMedia('(pointer: coarse)').matches;
   function setFindNote(text, warn) {
     const el = $('f-note');
     el.textContent = text;
     el.classList.remove('warn');
     if (warn) { void el.offsetWidth; el.classList.add('warn'); }   // restart the little shake
   }
-  // Tiny countries are hard to hit exactly, so a click close to them on screen counts
-  function nearOnScreen(c, x, y, pad) {
+  // Tiny countries are hard to hit exactly, so a click close to them on screen counts:
+  // in the water around them, or on a neighbor only while they're too small to see
+  // (Vatican City inside Rome). pad: how many pixels around them count.
+  function nearOnScreen(c, x, y, pad, maxSize = Infinity) {
     const g = groupOf(c), m = META[c];
     const pts = g ? g.boxes.flatMap(([w, s, e, n]) => [[s, w], [s, e], [n, w], [n, e]])
       : [[m.lat - m.span / 2, m.lng - m.span / 2], [m.lat + m.span / 2, m.lng + m.span / 2]];
@@ -1115,6 +1124,7 @@
       x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y);
     }
     const px = x - rect.left, py = y - rect.top;
+    if (Math.max(x1 - x0, y1 - y0) >= maxSize) return false;
     return px > x0 - pad && px < x1 + pad && py > y0 - pad && py < y1 + pad;
   }
   function findClick(x, y) {
@@ -1126,7 +1136,7 @@
     const f = countryAt(at.lat, at.lng);
     const code = f && partToCode[f.properties.ADM0_A3];
     if (code === t) return answer(t);
-    if ((groupOf(t) || m.span < 1.5) && nearOnScreen(t, x, y, 28)) return answer(t);
+    if ((groupOf(t) || m.span < 1.5) && nearOnScreen(t, x, y, f ? 12 : 28, f ? 10 : Infinity)) return answer(t);
     if (!f) return setFindNote("That's water. Try again.", true);
     if (!code) return setFindNote(`That's ${f.properties.ADMIN}, which isn't in the game. Try again.`, true);
     answer(code);
