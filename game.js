@@ -24,6 +24,32 @@
   };
   let autoTimer = null, autoStart = 0, autoPaused = false, flying = false;
 
+  // ---------- Photo streaming budget (like a game engine) ----------
+  // New map photos are decoded in the background, then handed to the globe
+  // at most 2 per frame, so a burst of new photos can't freeze a frame.
+  const photoQueue = [];
+  (function streamPhotos() {
+    for (let i = 0; i < 2 && photoQueue.length; i++) photoQueue.shift()();
+    requestAnimationFrame(streamPhotos);
+  })();
+  const wrappedLoad = new WeakMap();
+  const imgAdd = HTMLImageElement.prototype.addEventListener;
+  const imgRemove = HTMLImageElement.prototype.removeEventListener;
+  HTMLImageElement.prototype.addEventListener = function (type, fn, opts) {
+    if (type !== 'load' || typeof fn !== 'function') return imgAdd.call(this, type, fn, opts);
+    const img = this;
+    const wrapped = function (ev) {
+      if (!String(img.src).includes('arcgisonline')) return fn.call(img, ev);
+      const go = () => photoQueue.push(() => fn.call(img, ev));
+      img.decode ? img.decode().then(go, go) : go();
+    };
+    wrappedLoad.set(fn, wrapped);
+    return imgAdd.call(this, type, wrapped, opts);
+  };
+  HTMLImageElement.prototype.removeEventListener = function (type, fn, opts) {
+    return imgRemove.call(this, type, (type === 'load' && wrappedLoad.get(fn)) || fn, opts);
+  };
+
   // ---------- Globe ----------
   // Sharp satellite photos that load more detail as you zoom (needs internet).
   // Falls back to the built-in NASA image when offline.
@@ -49,18 +75,10 @@
     // Only the quiz country (and a wrong pick) are drawn as filled shapes
     .polygonsTransitionDuration(0)
     .polygonSideColor(() => 'rgba(0,0,0,0)')
-    .polygonAltitude(BORDER_ALT * 3)
-    .polygonCapCurvatureResolution(0.5)
+    .polygonAltitude(BORDER_ALT * 4)
+    .polygonCapCurvatureResolution(1)
     // Smoother ground (finer panels) so borders can sit right on it
-    .globeCurvatureResolution(1)
-    .htmlElement(() => {
-      // Outer box is positioned by the globe; inner parts draw the marker
-      const el = document.createElement('div');
-      el.className = 'tiny-anchor';
-      el.innerHTML = '<div class="tiny-arrow"></div><div class="tiny-marker"></div>';
-      return el;
-    })
-    .htmlAltitude(0);
+    .globeCurvatureResolution(1);
 
   // Open the page with ?debug to inspect the globe from the browser console
   if (location.search.includes('debug')) window.__gg = { globe };
@@ -89,6 +107,7 @@
       if (!r.ok) throw new Error('tile ' + r.status);
       globe.globeTileEngineUrl(TILE_URL).globeTileEngineMaxLevel(MAX_TILE_LEVEL);
       tilesOnline = true;
+      warmUpTileGrids();
       $('credit').classList.remove('hidden');
       // Whole globe at the menu's zoom level: 4 + 16 tiles
       const first = [];
@@ -101,25 +120,104 @@
     }
   })();
 
+  // The globe library builds a big list of every photo tile the first time it
+  // reaches each zoom level (16,384 tiles at level 7), which caused a stutter
+  // mid-flight. Do that work now, behind the loading screen, like a game warming
+  // up its levels. Photo downloads are switched off while doing it.
+  function warmUpTileGrids() {
+    let engine = null;
+    globe.scene().traverse((o) => { if (!engine && Array.isArray(o.thresholds) && 'tileUrl' in o) engine = o; });
+    if (!engine) return;
+    const url = engine.tileUrl, start = engine.level;
+    try {
+      engine.tileUrl = null;
+      for (let l = 1; l <= 7; l++) engine.level = l;
+      engine.level = start || 1;
+    } finally {
+      engine.tileUrl = url;
+    }
+  }
+
   function fitSize() { globe.width(window.innerWidth).height(window.innerHeight); }
   window.addEventListener('resize', fitSize);
   fitSize();
 
-  function paintPolygons() {
-    const shown = [];
-    const add = (code, kind) => {
-      if (!code) return;
+  // ---------- Country highlights, built ahead of time ----------
+  // Building a highlight shape is slow for big detailed countries (Russia took
+  // ~240 ms, a visible freeze). So shapes are built early, while hidden, and
+  // later only their color changes, which is instant. Like a game preloading
+  // the next level's assets.
+  const polyObjs = new Map();          // country code -> its shape objects (kept, reused)
+  let builtCodes = [];                 // countries whose shapes are on the globe (mostly hidden)
+  function shapesFor(code) {
+    if (!polyObjs.has(code)) {
+      const list = [];
       for (const part of META[code].parts) {
         const f = FEATURES.find((x) => x.properties.ADM0_A3 === part);
-        if (f) shown.push({ type: 'Feature', geometry: f.geometry, properties: { kind } });
+        if (f) list.push({ type: 'Feature', geometry: f.geometry, properties: { code } });
       }
-    };
-    add(game.target, 'target');
-    if (game.answered && game.picked !== game.target) add(game.picked, 'picked');
+      polyObjs.set(code, list);
+    }
+    return polyObjs.get(code);
+  }
+  const kindOf = (code) => code === game.target ? 'target'
+    : (game.answered && code === game.picked) ? 'picked' : 'hidden';
+  const CAP = { target: 'rgba(34,230,255,0.2)', picked: 'rgba(248,113,113,0.2)', hidden: 'rgba(0,0,0,0)' };
+  const STROKE = { target: CYAN, picked: '#f87171', hidden: 'rgba(0,0,0,0)' };
+  // Make sure these countries' shapes exist (building any missing ones)
+  function buildShapes(codes) {
+    const keep = [...new Set(codes.filter(Boolean))];
+    if (keep.length === builtCodes.length && keep.every((c, i) => c === builtCodes[i])) return;
+    builtCodes = keep;
+    globe.polygonsData(keep.flatMap(shapesFor));
+  }
+  // Recolor only (cheap): show the quiz country cyan and a wrong pick red
+  function paintPolygons() {
+    const want = [game.target, game.answered && game.picked !== game.target ? game.picked : null];
+    const missing = want.filter((c) => c && !builtCodes.includes(c));
+    if (missing.length) buildShapes([...builtCodes, ...missing]);
     globe
-      .polygonCapColor((f) => f.properties.kind === 'target' ? 'rgba(34,230,255,0.2)' : 'rgba(248,113,113,0.2)')
-      .polygonStrokeColor((f) => f.properties.kind === 'target' ? CYAN : '#f87171')
-      .polygonsData(shown);
+      .polygonCapColor((f) => CAP[kindOf(f.properties.code)])
+      .polygonStrokeColor((f) => STROKE[kindOf(f.properties.code)]);
+  }
+  // Hidden shapes still block what's behind them (invisible but "solid"), which
+  // would hide white borders. So switch hidden ones fully off each frame; they
+  // stay built, ready to switch back on instantly.
+  let polyLayer = null;
+  (function syncShapes() {
+    requestAnimationFrame(syncShapes);
+    if (!builtCodes.length) return;
+    if (!polyLayer || !polyLayer.parent) {
+      polyLayer = null;
+      globe.scene().traverse((o) => { if (!polyLayer && o.__globeObjType === 'polygon') polyLayer = o.parent; });
+      if (!polyLayer) return;
+    }
+    for (const o of polyLayer.children) {
+      const d = o.__data && o.__data.data;
+      if (d && d.properties) o.visible = kindOf(d.properties.code) !== 'hidden';
+    }
+  })();
+  // While you think: quietly build the wrong answers' outlines and the next
+  // country's highlight, one at a time so no single frame gets heavy.
+  let prebuildTimer = null;
+  let lastTouch = 0;   // last time the player dragged or zoomed the globe
+  for (const ev of ['pointerdown', 'pointermove', 'wheel']) {
+    document.getElementById('globe').addEventListener(ev, (e) => {
+      if (ev !== 'pointermove' || e.buttons) lastTouch = performance.now();
+    }, { passive: true });
+  }
+  function prebuildAhead(codes) {
+    clearTimeout(prebuildTimer);
+    const queue = codes.filter((c) => c && !builtCodes.includes(c));
+    const stepBuild = () => {
+      if (!queue.length) return;
+      // Building one shape can take a big country ~150 ms. On a still screen
+      // nobody sees that, so wait until the globe isn't moving or being dragged.
+      if (flying || performance.now() - lastTouch < 1200) { prebuildTimer = setTimeout(stepBuild, 300); return; }
+      buildShapes([...builtCodes, queue.shift()]);
+      prebuildTimer = setTimeout(stepBuild, 350);
+    };
+    prebuildTimer = setTimeout(stepBuild, 350);
   }
 
   // Which country is at this spot? (simple point-in-polygon test)
@@ -243,6 +341,7 @@
     }
     buildBorders(rings);
     paintPolygons();
+    buildShapes([peekTarget()]);   // build the first country's highlight behind the loading screen
     return firstTiles;
   }).then(() => {
     $('loading').style.opacity = 0;
@@ -358,12 +457,40 @@
   }
 
   // ---------- Camera ----------
+  // Small island nations made of many islands (Micronesia, Kiribati, Tuvalu...):
+  // the box around ALL their islands, so the camera and the circle include every one.
+  const isTinyIsland = (c) => META[c].area < 3000 && META[c].neighbors.length === 0;
+  const groupCache = new Map();
+  function groupOf(c) {
+    if (!isTinyIsland(c)) return null;
+    if (groupCache.has(c)) return groupCache.get(c);
+    const m = META[c];
+    const unwrap = (x) => x + 360 * Math.round((m.lng - x) / 360);  // keep islands across the date line together
+    const boxes = [];
+    for (const part of m.parts) {
+      const f = FEATURES.find((x) => x.properties.ADM0_A3 === part);
+      if (!f) continue;
+      const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+      for (const poly of polys) {
+        let b = [Infinity, Infinity, -Infinity, -Infinity];
+        for (const [x0, y] of poly[0]) { const x = unwrap(x0); b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)]; }
+        boxes.push(b);
+      }
+    }
+    let [w, s, e, n] = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const b of boxes) { w = Math.min(w, b[0]); s = Math.min(s, b[1]); e = Math.max(e, b[2]); n = Math.max(n, b[3]); }
+    const lat = (s + n) / 2;
+    const g = { lat, lng: ((w + e) / 2 + 540) % 360 - 180, span: Math.max(n - s, (e - w) * Math.cos(lat * Math.PI / 180)), boxes };
+    groupCache.set(c, g);
+    return g;
+  }
+  const centerOf = (c) => groupOf(c) || META[c];
+
   function altitudeFor(c) {
     const m = META[c];
     const portrait = window.innerWidth < window.innerHeight ? 1.4 : 1;
-    const island = m.neighbors.length === 0;
-    // Tiny island nations: stay far enough out to see nearby islands for context
-    if (m.area < 3000 && island) return Math.max(0.35, Math.min(m.span / 11 + 0.35, 0.7)) * portrait;
+    // Tiny island nations: far enough out to see every one of their islands, plus some context
+    if (isTinyIsland(c)) return Math.max(0.35, Math.min(groupOf(c).span * 0.032 + 0.3, 2)) * portrait;
     // Tiny countries on land (Vatican, Monaco, Andorra...): zoom right in
     if (m.span < 1) return Math.max(0.025, m.span / 4) * portrait;
     let alt = 0.2 + m.span * 0.033;
@@ -383,7 +510,7 @@
     const alive = () => id === flightId;
     flying = true;
     controls.autoRotate = false;
-    const m = META[c];
+    const m = centerOf(c);
     const cur = globe.pointOfView();
     const endAlt = altitudeFor(c);
     const end = { lat: m.lat - endAlt * 7, lng: m.lng, altitude: endAlt };
@@ -405,12 +532,41 @@
     });
   }
 
+  // Circle (or oval) + arrow for small islands and the very smallest countries
+  // (Vatican, Monaco). For island groups it stretches to wrap every island.
+  // Redrawn each frame from where the islands land on screen, so it follows drags and zooms.
+  const markerEl = $('marker');
+  let markerPts = null;
   function setMarker(c) {
     const m = c && META[c];
-    // Circle + arrow only for small islands and the very smallest countries (Vatican, Monaco, San Marino)
-    const tiny = m && ((m.area < 3000 && m.neighbors.length === 0) || m.span < 0.1);
-    globe.htmlElementsData(tiny ? [{ lat: m.lat, lng: m.lng }] : []);
+    markerPts = null;
+    if (m && isTinyIsland(c)) {
+      markerPts = [];
+      for (const [w, s, e, n] of groupOf(c).boxes) markerPts.push([s, w], [s, e], [n, w], [n, e]);
+    } else if (m && m.span < 0.1) markerPts = [[m.lat, m.lng]];
+    markerEl.classList.toggle('hidden', !markerPts);
   }
+  (function drawMarker() {
+    requestAnimationFrame(drawMarker);
+    if (!markerPts) return;
+    const cam = globe.camera().position;
+    const cr = cam.length();
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, seen = 0;
+    for (const [lat, lng] of markerPts) {
+      const p = globe.getCoords(lat, lng, 0);
+      // skip points around the back of the globe
+      if ((p.x * cam.x + p.y * cam.y + p.z * cam.z) / cr < 100 * 100 / cr) continue;
+      const q = globe.getScreenCoords(lat, lng, 0);
+      x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); seen++;
+    }
+    if (!seen) { markerEl.style.opacity = 0; return; }
+    // Smallest oval around the box (x sqrt 2), plus breathing room
+    const rx = Math.max(22, (x1 - x0) / 2 * 1.42 + 14), ry = Math.max(22, (y1 - y0) / 2 * 1.42 + 14);
+    markerEl.style.opacity = 1;
+    markerEl.style.transform = `translate(${(x0 + x1) / 2 - rx}px, ${(y0 + y1) / 2 - ry}px)`;
+    markerEl.style.width = rx * 2 + 'px';
+    markerEl.style.height = ry * 2 + 'px';
+  })();
 
   // ---------- Screens ----------
   function showMenu() {
@@ -418,6 +574,7 @@
     cancelFlight();
     game.mode = null; game.target = null; game.answered = false;
     paintPolygons(); setMarker(null);
+    buildShapes([peekTarget()]);   // first country's highlight is ready before you press play
     $('menu').classList.remove('hidden');
     ['hud', 'question', 'over'].forEach((id) => $(id).classList.add('hidden'));
     controls.autoRotate = true;
@@ -479,13 +636,17 @@
     updateHud();
 
     $('question').classList.add('hidden');
+    clearTimeout(prebuildTimer);
+    buildShapes([game.target]);   // already built while you answered the last one, so no freeze
     paintPolygons();
     setMarker(null);
     flyTo(game.target, () => {
       setMarker(game.target);
       renderChoices();
       // While you think about this one, quietly load the next country's photos
+      // and build the wrong answers' outlines plus the next country's highlight
       setTimeout(() => preloadFor(peekTarget()), 1500);
+      prebuildAhead([...game.choices.filter((c) => c !== game.target), peekTarget()]);
       $('question').classList.remove('hidden');
     });
   }
@@ -612,12 +773,13 @@
 
   // ---------- Buttons & keys ----------
   $('btn-next').addEventListener('click', goNext);
+  if (window.__gg) Object.assign(window.__gg, { game, flyTo, setMarker, paintPolygons, buildShapes, altitudeFor, groupOf });
   $('btn-menu').addEventListener('click', showMenu);
   $('btn-over-menu').addEventListener('click', showMenu);
   $('btn-again').addEventListener('click', () => startGame(game.mode));
   $('btn-recenter').addEventListener('click', () => {
     if (!game.target || flying) return;
-    const m = META[game.target];
+    const m = centerOf(game.target);
     globe.pointOfView({ lat: m.lat - altitudeFor(game.target) * 7, lng: m.lng, altitude: altitudeFor(game.target) }, 1000);
   });
 

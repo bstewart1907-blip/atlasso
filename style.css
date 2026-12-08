@@ -169,16 +169,15 @@ kbd {
 }
 .over-buttons .primary { margin-left: 0; }
 
-/* Marker for tiny countries: one still circle with an arrow pointing at it */
-.tiny-anchor { width: 0; height: 0; pointer-events: none; }
-.tiny-marker {
-  position: absolute; left: -22px; top: -22px;
-  width: 44px; height: 44px; border-radius: 50%;
-  border: 2px solid var(--cyan);
+/* Marker for tiny countries and island groups: a still circle/oval with an arrow pointing at it */
+#marker {
+  position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none;
+  border-radius: 50%; border: 2px solid var(--cyan);
   box-shadow: 0 0 8px rgba(34, 230, 255, 0.6);
+  will-change: transform;
 }
 .tiny-arrow {
-  position: absolute; left: -9px; top: -42px;
+  position: absolute; left: 50%; top: -22px; margin-left: -9px;
   width: 0; height: 0;
   border-left: 9px solid transparent; border-right: 9px solid transparent;
   border-top: 14px solid var(--cyan);
