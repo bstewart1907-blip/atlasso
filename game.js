@@ -25,11 +25,14 @@
   let autoTimer = null, autoStart = 0, autoPaused = false, flying = false;
 
   // ---------- Photo streaming budget (like a game engine) ----------
-  // New map photos are decoded in the background, then handed to the globe
-  // at most 2 per frame, so a burst of new photos can't freeze a frame.
+  // New map photos are decoded in the background, then handed to the globe a
+  // few milliseconds' worth per frame, so a burst of new photos can't freeze a frame.
+  // Newest first: those are for where the camera is now, not where it passed.
   const photoQueue = [];
   (function streamPhotos() {
-    for (let i = 0; i < 2 && photoQueue.length; i++) photoQueue.shift()();
+    const end = performance.now() + (flying ? 3 : 8);
+    let n = 0;
+    while (photoQueue.length && (n++ < 1 || performance.now() < end)) photoQueue.pop()();
     requestAnimationFrame(streamPhotos);
   })();
   const wrappedLoad = new WeakMap();
@@ -56,7 +59,17 @@
   const TILE_URL = (x, y, l) =>
     `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${l}/${y}/${x}`;
   const MAX_TILE_LEVEL = 16;
-  const TILE_SHARPNESS = 16;   // globe.gl's default is 8; double = one level more photo detail
+  // Draw at the screen's real resolution (capped at 2x so weaker laptops stay smooth)
+  const pixelRatio = () => Math.min(2, window.devicePixelRatio || 1);
+  // How much photo detail to load: enough that every screen pixel gets at least one
+  // photo pixel (like Google Maps), measured for this window's size and sharpness.
+  // globe.gl's own default is a fixed 8, which stretches the photos on big screens.
+  const tileSharpness = () => 0.0259 * window.innerHeight * pixelRatio();
+  // While the camera flies, use 2 steps less photo detail: you can't see it in
+  // motion, and building hundreds of sharp tiles mid-flight caused hitches.
+  // Full sharpness switches back on the moment the camera lands.
+  const FLIGHT_DETAIL = 1 / 4;
+  const SHARPEN = 0.4;   // gentle sharpening of the photos, like map apps do
   let tilesOnline = false;
   // Borders are lifted just ~130 m. Exactly 0 would make them flicker as they
   // fight the photo for which is drawn on top.
@@ -125,13 +138,47 @@
   // reaches each zoom level (16,384 tiles at level 7), which caused a stutter
   // mid-flight. Do that work now, behind the loading screen, like a game warming
   // up its levels. Photo downloads are switched off while doing it.
-  function warmUpTileGrids() {
+  function warmUpTileGrids(tries = 0) {
     let engine = null;
     globe.scene().traverse((o) => { if (!engine && Array.isArray(o.thresholds) && 'tileUrl' in o) engine = o; });
-    if (!engine) return;
-    // The globe normally picks photos one step too coarse for sharp screens
-    // (they get stretched and look soft). Ask for one step more detail.
-    engine.thresholds = engine.thresholds.map((t) => t * (TILE_SHARPNESS / 8));
+    // The globe creates its photo engine a moment after it's switched on: wait for it
+    if (!engine) { if (tries < 300) requestAnimationFrame(() => warmUpTileGrids(tries + 1)); return; }
+    tileEngine = engine;
+    setTileDetail();
+    // Build each photo tile from about 6x6 panels, whatever its size. The globe's
+    // "1 panel per degree" made big tiles 10x heavier than needed and froze
+    // frames when hundreds were built at once mid-flight.
+    const levelProp = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(engine), 'level');
+    if (levelProp && levelProp.set) {
+      Object.defineProperty(engine, 'level', {
+        configurable: true,
+        get() { return levelProp.get.call(this); },
+        set(l) {
+          this.curvatureResolution = Math.max(0.35, Math.min(5, 360 / 2 ** l / 6));
+          levelProp.set.call(this, l);
+        },
+      });
+    }
+    // Every photo tile: crisp at an angle (anisotropic filtering) and gently sharpened
+    const maxAniso = globe.renderer().capabilities.getMaxAnisotropy();
+    const add = engine.add;
+    engine.add = function (obj) {
+      const m = obj && obj.material;
+      if (m && m.map) {
+        m.map.anisotropy = maxAniso;
+        sharpenPhoto(m);
+        // Send the photo to the graphics card now (tiles arrive a couple per frame).
+        // Otherwise hundreds get sent at once when a swing brings them into view.
+        globe.renderer().initTexture(m.map);
+        // Zooming out throws away hundreds of sharp tiles at once. Free their
+        // memory a few per frame instead of all in one frame.
+        for (const res of [m.map, m, obj.geometry]) {
+          const free = res.dispose.bind(res);
+          res.dispose = () => disposeQueue.push(free);
+        }
+      }
+      return add.apply(this, arguments);
+    };
     const url = engine.tileUrl, start = engine.level;
     try {
       engine.tileUrl = null;
@@ -142,7 +189,42 @@
     }
   }
 
-  function fitSize() { globe.width(window.innerWidth).height(window.innerHeight); }
+  const disposeQueue = [];
+  (function freeSome() {
+    for (let i = 0; i < 30 && disposeQueue.length; i++) disposeQueue.shift()();
+    requestAnimationFrame(freeSome);
+  })();
+
+  let tileEngine = null;
+  let lightTiles = false;   // true during the fast part of a flight
+  function setTileDetail() {
+    if (!tileEngine) return;
+    const k = tileSharpness() * (lightTiles ? FLIGHT_DETAIL : 1);
+    tileEngine.thresholds = tileEngine.thresholds.map((t, i) => k / 2 ** i);
+  }
+  // Unsharp mask on the photo, one screen pixel wide: the photo minus a blurred
+  // copy of itself, added back. Same trick as photo editors' "Sharpen".
+  function sharpenPhoto(m) {
+    if (m.userData.sharpened) return;
+    m.userData.sharpened = true;
+    m.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
+  vec2 px = fwidth(vMapUv);
+  vec4 c0 = texture2D(map, vMapUv);
+  vec4 nb = texture2D(map, vMapUv + vec2(px.x, 0.0)) + texture2D(map, vMapUv - vec2(px.x, 0.0))
+          + texture2D(map, vMapUv + vec2(0.0, px.y)) + texture2D(map, vMapUv - vec2(0.0, px.y));
+  diffuseColor *= clamp(c0 + ${SHARPEN.toFixed(2)} * (4.0 * c0 - nb), 0.0, 1.0);
+#endif`);
+    };
+    m.customProgramCacheKey = () => 'sharp-photo';
+    m.needsUpdate = true;
+  }
+
+  function fitSize() {
+    globe.renderer().setPixelRatio(pixelRatio());
+    globe.width(window.innerWidth).height(window.innerHeight);
+    setTileDetail();
+  }
   window.addEventListener('resize', fitSize);
   fitSize();
 
@@ -389,7 +471,7 @@
   // country, and downloads them ahead of time so the zoom-in is instant.
   let preloaded = [];          // keep images alive so the browser keeps them ready
   let preloadedFor = null;
-  const levelFor = (alt) => Math.max(1, Math.min(MAX_TILE_LEVEL, Math.ceil(Math.log2(TILE_SHARPNESS / alt))));
+  const levelFor = (alt, k = tileSharpness()) => Math.max(1, Math.min(MAX_TILE_LEVEL, Math.ceil(Math.log2(k / alt))));
   function tileXY(lat, lng, z) {
     const n = 2 ** z;
     lat = Math.max(-85, Math.min(85, lat));
@@ -398,8 +480,8 @@
     const y = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
     return [Math.min(n - 1, x), Math.max(0, Math.min(n - 1, y))];
   }
-  function tilesForView(lat, lng, alt, out) {
-    const z = levelFor(alt);
+  function tilesForView(lat, lng, alt, out, k) {
+    const z = levelFor(alt, k);
     const n = 2 ** z;
     const aspect = window.innerWidth / window.innerHeight;
     const horizon = (Math.acos(1 / (1 + alt)) * 180) / Math.PI;
@@ -418,13 +500,15 @@
     const m = META[c];
     const finalAlt = altitudeFor(c);
     const wanted = new Set();
-    // Every zoom level the camera passes through on the way down
-    for (let z = levelFor(2.3); z <= levelFor(finalAlt); z++) {
-      const alt = Math.max(finalAlt, TILE_SHARPNESS / 2 ** z);
-      tilesForView(m.lat - finalAlt * 7, m.lng, alt, wanted);
+    // The view where the camera lands, at full sharpness (most important, first)
+    const c0 = centerOf(c);
+    tilesForView(c0.lat - finalAlt * 7, c0.lng, finalAlt, wanted);
+    // Every lighter zoom level the camera passes through on the way down
+    const kf = tileSharpness() * FLIGHT_DETAIL;
+    for (let z = levelFor(finalAlt, kf); z >= levelFor(2.3, kf); z--) {
+      const alt = Math.max(finalAlt, kf / 2 ** z);
+      tilesForView(c0.lat - finalAlt * 7, c0.lng, alt, wanted, kf);
     }
-    // One level sharper than needed, for when you zoom in a little yourself
-    if (finalAlt < 1) tilesForView(m.lat, m.lng, finalAlt / 2, wanted);
     preloaded = [...wanted].slice(0, 400).map((key) => {
       const [z, x, y] = key.split('/').map(Number);
       const img = new Image();
@@ -504,7 +588,14 @@
   }
   // Each flight gets a number; starting a new one (or leaving the game) cancels the old one
   let flightId = 0;
-  const cancelFlight = () => { flightId++; flying = false; };
+  const cancelFlight = () => { flightId++; flying = false; landSharp(); };
+  // Back to full photo detail right away (not waiting for the next camera move)
+  function landSharp() {
+    if (!lightTiles) return;
+    lightTiles = false;
+    setTileDetail();
+    if (tileEngine) tileEngine.updatePov(globe.camera());
+  }
   function arcDeg(lat1, lng1, lat2, lng2) {
     const r = Math.PI / 180;
     const c = Math.sin(lat1 * r) * Math.sin(lat2 * r) + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.cos((lng2 - lng1) * r);
@@ -514,6 +605,8 @@
     const id = ++flightId;
     const alive = () => id === flightId;
     flying = true;
+    lightTiles = true;
+    setTileDetail();
     controls.autoRotate = false;
     const m = centerOf(c);
     const cur = globe.pointOfView();
@@ -532,7 +625,7 @@
       globe.pointOfView({ lat: (end.lat + cur.lat) / 2 * 0.3 + end.lat * 0.7, lng: end.lng, altitude: high }, spinMs);
       step(spinMs + 30, () => {
         globe.pointOfView(end, zoomMs);
-        step(zoomMs + 50, () => { flying = false; done && done(); });
+        step(zoomMs + 50, () => { flying = false; landSharp(); done && done(); });
       });
     });
   }
@@ -810,7 +903,7 @@
 
   // ---------- Buttons & keys ----------
   $('btn-next').addEventListener('click', goNext);
-  if (window.__gg) Object.assign(window.__gg, { game, showBoth, flyTo, setMarker, paintPolygons, buildShapes, altitudeFor, groupOf });
+  if (window.__gg) Object.assign(window.__gg, { game, photoQueue, disposeQueue, showBoth, flyTo, setMarker, paintPolygons, buildShapes, altitudeFor, groupOf });
   $('btn-menu').addEventListener('click', showMenu);
   $('btn-over-menu').addEventListener('click', showMenu);
   $('btn-again').addEventListener('click', () => startGame(game.mode));
