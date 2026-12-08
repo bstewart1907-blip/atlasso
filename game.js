@@ -25,67 +25,127 @@
   let autoTimer = null, autoStart = 0, autoPaused = false, flying = false;
 
   // ---------- Globe ----------
-  const globe = new Globe($('globe'), { animateIn: false })
+  // Sharp satellite photos that load more detail as you zoom (needs internet).
+  // Falls back to the built-in NASA image when offline.
+  const TILE_URL = (x, y, l) =>
+    `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${l}/${y}/${x}`;
+  const BORDER_ALT = 0.00012;  // borders sit almost exactly on the ground (under 1 km up)
+
+  const globe = new Globe($('globe'), {
+    animateIn: false,
+    // Fixes lines flickering / fighting with the ground
+    rendererConfig: { antialias: true, logarithmicDepthBuffer: true },
+  })
     .globeImageUrl('assets/img/earth-blue-marble.jpg')
     .bumpImageUrl('assets/img/earth-topology.png')
     .backgroundImageUrl('assets/img/night-sky.png')
     .showAtmosphere(true)
     .atmosphereColor('#5fb8ff')
-    .atmosphereAltitude(0.18)
+    .atmosphereAltitude(0.16)
+    // All borders: thin lines lying on the surface
+    .pathPoints((d) => d.pts)
+    .pathPointLat((p) => p[1])
+    .pathPointLng((p) => p[0])
+    .pathPointAlt(BORDER_ALT)
+    .pathColor(() => 'rgba(255,255,255,0.55)')
+    .pathStroke(null)
+    .pathResolution(1)
+    .pathTransitionDuration(0)
+    // Only the quiz country (and a wrong pick) are drawn as filled shapes
     .polygonsTransitionDuration(0)
     .polygonSideColor(() => 'rgba(0,0,0,0)')
-    .ringColor(() => (t) => `rgba(34,230,255,${1 - t})`)
-    .ringMaxRadius(3)
-    .ringPropagationSpeed(2)
-    .ringRepeatPeriod(900)
+    .polygonAltitude(BORDER_ALT * 2)
     .htmlElement(() => {
-      // Outer box is positioned by the globe; inner ring does the pulsing
+      // Outer box is positioned by the globe; inner parts draw the marker
       const el = document.createElement('div');
       el.className = 'tiny-anchor';
-      el.innerHTML = '<div class="tiny-marker"></div>';
+      el.innerHTML = '<div class="tiny-arrow"></div><div class="tiny-marker"></div>';
       return el;
     })
-    .htmlAltitude(0.01);
+    .htmlAltitude(0);
 
   const controls = globe.controls();
   controls.enableDamping = true;
   controls.dampingFactor = 0.1;
   controls.autoRotate = true;
   controls.autoRotateSpeed = 0.35;
-  controls.minDistance = 101.5;
+  controls.minDistance = 100.4;
   globe.pointOfView({ lat: 20, lng: 10, altitude: 2.6 });
+
+  // Use the sharp online tiles if we can reach them
+  (async () => {
+    try {
+      const ctl = new AbortController();
+      setTimeout(() => ctl.abort(), 5000);
+      const r = await fetch(TILE_URL(0, 0, 1), { signal: ctl.signal, mode: 'cors' });
+      if (!r.ok) throw new Error('tile ' + r.status);
+      globe.globeTileEngineUrl(TILE_URL).globeTileEngineMaxLevel(16);
+      $('credit').classList.remove('hidden');
+    } catch (e) {
+      console.warn('Offline: using built-in satellite image', e);
+    }
+  })();
 
   function fitSize() { globe.width(window.innerWidth).height(window.innerHeight); }
   window.addEventListener('resize', fitSize);
   fitSize();
 
-  const isTarget = (f) => game.target && partToCode[f.properties.ADM0_A3] === game.target;
-  const isPicked = (f) => game.answered && game.picked && game.picked !== game.target &&
-    partToCode[f.properties.ADM0_A3] === game.picked;
-
   function paintPolygons() {
+    const shown = [];
+    const add = (code, kind) => {
+      if (!code) return;
+      for (const part of META[code].parts) {
+        const f = FEATURES.find((x) => x.properties.ADM0_A3 === part);
+        if (f) shown.push({ type: 'Feature', geometry: f.geometry, properties: { kind } });
+      }
+    };
+    add(game.target, 'target');
+    if (game.answered && game.picked !== game.target) add(game.picked, 'picked');
     globe
-      .polygonCapColor((f) => isTarget(f) ? 'rgba(34,230,255,0.22)'
-        : isPicked(f) ? 'rgba(248,113,113,0.22)' : 'rgba(0,0,0,0)')
-      .polygonStrokeColor((f) => isTarget(f) ? CYAN
-        : isPicked(f) ? '#f87171' : 'rgba(255,255,255,0.5)')
-      .polygonAltitude((f) => (isTarget(f) || isPicked(f)) ? 0.012 : 0.005);
+      .polygonCapColor((f) => f.properties.kind === 'target' ? 'rgba(34,230,255,0.2)' : 'rgba(248,113,113,0.2)')
+      .polygonStrokeColor((f) => f.properties.kind === 'target' ? CYAN : '#f87171')
+      .polygonsData(shown);
+  }
+
+  // Which country is at this spot? (simple point-in-polygon test)
+  function inRing(lng, lat, ring) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i], [xj, yj] = ring[j];
+      if ((yi > lat) !== (yj > lat) && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+  function countryAt(lat, lng) {
+    for (const f of FEATURES) {
+      const b = f.bbox;
+      if (lng < b[0] || lng > b[2] || lat < b[1] || lat > b[3]) continue;
+      const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+      for (const poly of polys) {
+        if (inRing(lng, lat, poly[0]) && !poly.slice(1).some((h) => inRing(lng, lat, h))) return f;
+      }
+    }
+    return null;
   }
 
   // Country names on hover, only after you've answered (so no cheating)
   const hoverEl = $('hover-name');
-  let mouse = { x: 0, y: 0 };
+  let hoverPending = false;
   window.addEventListener('pointermove', (e) => {
-    mouse = { x: e.clientX, y: e.clientY };
-    hoverEl.style.left = mouse.x + 'px';
-    hoverEl.style.top = mouse.y + 'px';
-  });
-  globe.onPolygonHover((f) => {
-    const canShow = f && (game.answered || !game.mode);
-    if (!canShow) { hoverEl.classList.add('hidden'); return; }
-    const code = partToCode[f.properties.ADM0_A3];
-    hoverEl.textContent = code ? window.FACTS[code][0] : f.properties.ADMIN;
-    hoverEl.classList.remove('hidden');
+    hoverEl.style.left = e.clientX + 'px';
+    hoverEl.style.top = e.clientY + 'px';
+    if (hoverPending) return;
+    hoverPending = true;
+    requestAnimationFrame(() => {
+      hoverPending = false;
+      const canShow = FEATURES.length && (game.answered || !game.mode) && e.target.tagName === 'CANVAS';
+      const at = canShow && globe.toGlobeCoords(e.clientX, e.clientY);
+      const f = at && countryAt(at.lat, at.lng);
+      if (!f) { hoverEl.classList.add('hidden'); return; }
+      const code = partToCode[f.properties.ADM0_A3];
+      hoverEl.textContent = code ? window.FACTS[code][0] : f.properties.ADMIN;
+      hoverEl.classList.remove('hidden');
+    });
   });
 
   // ---------- Data ----------
@@ -97,7 +157,17 @@
     codes = Object.keys(meta);
     for (const c of codes) for (const p of meta[c].parts) partToCode[p] = c;
     FEATURES = geo.features.filter((f) => f.properties.ADM0_A3 !== 'ATA');
-    globe.polygonsData(FEATURES);
+    const lines = [];
+    for (const f of FEATURES) {
+      const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+      let b = [180, 90, -180, -90];
+      for (const poly of polys) for (const ring of poly) {
+        lines.push({ pts: ring });
+        for (const [x, y] of ring) b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)];
+      }
+      f.bbox = b;
+    }
+    globe.pathsData(lines);
     paintPolygons();
     $('loading').style.opacity = 0;
     setTimeout(() => $('loading').remove(), 700);
@@ -163,8 +233,8 @@
     // Tiny island nations: stay far enough out to see nearby islands for context
     if (m.area < 3000 && island) return Math.max(0.35, Math.min(m.span / 11 + 0.35, 0.7)) * portrait;
     // Tiny countries on land (Vatican, Monaco, Andorra...): zoom right in
-    if (m.span < 1) return 0.07 * portrait;
-    let alt = m.span / 11 + 0.08;
+    if (m.span < 1) return Math.max(0.025, m.span / 4) * portrait;
+    let alt = 0.2 + m.span * 0.033;
     if (window.innerWidth < window.innerHeight) alt *= 1.5;   // portrait phones
     return Math.max(0.14, Math.min(2.3, alt));
   }
@@ -189,9 +259,9 @@
 
   function setMarker(c) {
     const m = c && META[c];
-    const tiny = m && (m.span < 2 || m.area < 3000);
-    const spot = tiny ? [{ lat: META[c].lat, lng: META[c].lng }] : [];
-    globe.htmlElementsData(spot).ringsData(spot);
+    // Circle + arrow only for small islands and the very smallest countries (Vatican, Monaco, San Marino)
+    const tiny = m && ((m.area < 3000 && m.neighbors.length === 0) || m.span < 0.1);
+    globe.htmlElementsData(tiny ? [{ lat: m.lat, lng: m.lng }] : []);
   }
 
   // ---------- Screens ----------

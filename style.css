@@ -169,18 +169,24 @@ kbd {
 }
 .over-buttons .primary { margin-left: 0; }
 
-/* Marker for tiny countries */
+/* Marker for tiny countries: one still circle with an arrow pointing at it */
 .tiny-anchor { width: 0; height: 0; pointer-events: none; }
 .tiny-marker {
-  position: absolute; left: 0; top: 0;
-  width: 70px; height: 70px; border-radius: 50%;
-  border: 2px solid var(--cyan); box-shadow: 0 0 18px var(--cyan), inset 0 0 12px rgba(34, 230, 255, 0.4);
-  transform: translate(-50%, -50%); pointer-events: none;
-  animation: pulse 1.6s ease-in-out infinite;
+  position: absolute; left: -22px; top: -22px;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 2px solid var(--cyan);
+  box-shadow: 0 0 8px rgba(34, 230, 255, 0.6);
 }
-@keyframes pulse {
-  0%, 100% { transform: translate(-50%, -50%) scale(0.85); opacity: 1; }
-  50% { transform: translate(-50%, -50%) scale(1.15); opacity: 0.6; }
+.tiny-arrow {
+  position: absolute; left: -9px; top: -42px;
+  width: 0; height: 0;
+  border-left: 9px solid transparent; border-right: 9px solid transparent;
+  border-top: 14px solid var(--cyan);
+  filter: drop-shadow(0 0 4px rgba(34, 230, 255, 0.7));
+}
+.tiny-arrow::before {
+  content: ""; position: absolute; left: -2px; top: -32px;
+  width: 4px; height: 18px; border-radius: 2px; background: var(--cyan);
 }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
@@ -214,4 +220,9 @@ kbd {
   #r-fact { font-size: 13px; }
   .modes { grid-template-columns: 1fr; }
   .primary kbd { display: none; }
+}
+
+#credit {
+  position: fixed; left: 10px; bottom: 6px; z-index: 4;
+  font-size: 10px; color: rgba(255, 255, 255, 0.45); pointer-events: none;
 }
