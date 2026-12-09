@@ -1,5 +1,15 @@
 // Atlasso (rope the world): name or find countries on the satellite globe.
 (() => {
+  // Don't run inside someone else's page (stops other sites framing the game with their own ads)
+  if (window.top !== window.self) {
+    try { window.top.location.href = window.self.location.href; } catch { /* blocked: show a link instead */ }
+    document.body.innerHTML = '';
+    const a = document.createElement('a');
+    a.href = window.self.location.href; a.target = '_top'; a.textContent = 'Play Atlasso on its own page';
+    a.style.cssText = 'color:#22e6ff;font:16px sans-serif;display:block;margin:40px;text-align:center';
+    document.body.appendChild(a);
+    return;
+  }
   const AUTO_DELAY = 2500;          // ms before auto-move goes to the next country
   const ROUND_LENGTH = 10;
   const START_LIVES = 3;
@@ -116,7 +126,8 @@
     .globeCurvatureResolution(1);
 
   // Open the page with ?debug to inspect the globe from the browser console
-  if (location.search.includes('debug')) window.__gg = { globe };
+  const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  if (LOCAL && location.search.includes('debug')) window.__gg = { globe };
 
   const controls = globe.controls();
   controls.enableDamping = true;
