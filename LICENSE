@@ -1,0 +1,49 @@
+Atlasso
+Copyright (c) 2026 Boone Stewart. All rights reserved.
+
+The Atlasso game (its code, design, name, logo and text) is the property of
+Boone Stewart. You may play it, but you may not copy, modify, host or
+distribute it, in whole or in part, without written permission.
+
+-----------------------------------------------------------------------------
+Third-party parts
+-----------------------------------------------------------------------------
+These parts are NOT covered by the copyright above. They belong to their
+owners and are used under their own terms:
+
+- globe.gl 2.46.2 (assets/lib/globe.gl.min.js), by Vasco Asturiano, which
+  includes three.js. MIT License. https://github.com/vasturiano/globe.gl
+- Country flags (assets/flags/) from flag-icons 7.2.3. MIT License.
+  https://github.com/lipis/flag-icons
+- Country shapes (assets/data/ne_50m.geojson) from Natural Earth. Public domain.
+  https://www.naturalearthdata.com
+- Earth pictures (assets/img/earth-blue-marble.jpg, earth-topology.png,
+  night-sky.png) from the three-globe examples (NASA Blue Marble and relief).
+  https://github.com/vasturiano/three-globe
+- Satellite photos shown while playing are loaded live from Esri World Imagery.
+  Imagery (c) Esri, Maxar, Earthstar Geographics. They are not included here.
+
+-----------------------------------------------------------------------------
+MIT License (applies to globe.gl, three.js and flag-icons above)
+-----------------------------------------------------------------------------
+globe.gl: Copyright (c) Vasco Asturiano
+three.js: Copyright (c) three.js authors
+flag-icons: Copyright (c) Panayiotis Lipiridis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

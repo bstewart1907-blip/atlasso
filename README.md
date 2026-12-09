@@ -22,3 +22,7 @@ A satellite-globe quiz: the globe spins to a random country, lights up its borde
 `assets/lib/globe.gl.min.js` has one small edit (search for `GG patch`): the photo-tile
 engine builds the nearest tiles first, at most `tileBuildBudget` per frame. This keeps
 flights smooth at full photo sharpness. If you ever update globe.gl, re-apply it.
+
+## Copyright
+
+© 2026 Boone Stewart. All rights reserved. You may play Atlasso, but not copy, change or re-host it without permission. Third-party parts (globe.gl, flag-icons, Natural Earth, NASA pictures, Esri imagery) keep their own licenses; see `LICENSE`.
