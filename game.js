@@ -16,10 +16,25 @@
   const CYAN = '#22e6ff';
 
   const $ = (id) => document.getElementById(id);
+  const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const store = {
     get(k, d) { try { const v = localStorage.getItem('gg.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem('gg.' + k, JSON.stringify(v)); } catch {} },
   };
+
+  // ---------- Play counter ----------
+  // Sends an anonymous "+1" to Boone's own Google Sheet (see tools/stats-counter.gs):
+  // visits, new players, games started and finished. No names, cookies or IDs.
+  // Off on this computer, so testing doesn't count.
+  const STATS_URL = 'https://script.google.com/macros/s/AKfycbxU9RgRSvok0-aYCdbM1hL2ZdxFM8zZdfb7nJmGcmundIhra6A4JKasc-ndBQPVw9ZF/exec';
+  function count(event) {
+    if (!STATS_URL || LOCAL) return;
+    try {
+      fetch(STATS_URL, { method: 'POST', mode: 'no-cors', keepalive: true, body: JSON.stringify({ event }) }).catch(() => {});
+    } catch { /* never let counting break the game */ }
+  }
+  count('visit');
+  if (STATS_URL && !LOCAL && !store.get('counted', false)) { store.set('counted', true); count('new_player'); }
 
   // ---------- State ----------
   let META = {};            // code -> {lat,lng,span,area,region,subregion,neighbors,parts,iso2}
@@ -126,7 +141,6 @@
     .globeCurvatureResolution(1);
 
   // Open the page with ?debug to inspect the globe from the browser console
-  const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   if (LOCAL && location.search.includes('debug')) window.__gg = { globe };
 
   const controls = globe.controls();
@@ -1078,6 +1092,7 @@
 
   function startGame(mode) {
     Object.assign(game, { mode, score: 0, asked: 0, lives: START_LIVES, streak: 0, history: [] });
+    count('game_start');
     $('menu').classList.add('hidden');
     $('over').classList.add('hidden');
     $('peek').classList.add('hidden');
@@ -1227,6 +1242,7 @@
     const unit = game.mode === 'round' ? '/' + ROUND_LENGTH : '';
     $('over-best').textContent = isBest && game.score > 0 ? 'New best score!'
       : prev === null || prev === 0 ? 'Play again to set a best score' : `Best: ${prev}${unit}`;
+    count('game_finish');
     showResults();
     controls.autoRotate = true;
     globe.pointOfView({ altitude: 2.4 }, 1500);
